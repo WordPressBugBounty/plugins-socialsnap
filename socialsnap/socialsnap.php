@@ -5,7 +5,7 @@
  * Description: Social share buttons for Facebook, X (Twitter), LinkedIn and more. Includes Click to Tweet feature.
  * Author:      Social Snap
  * Author URI:  https://socialsnap.com
- * Version:     1.4.2
+ * Version:     1.5
  * License:     GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: socialsnap
@@ -89,7 +89,7 @@ if ( class_exists( 'SocialSnap' ) ) {
 		 * @since 1.0.0
 		 * @var string
 		 */
-		public $version = '1.4.2';
+		public $version = '1.5';
 
 		/**
 		 * Paid returns true, free (Lite) returns false.
@@ -238,11 +238,8 @@ if ( class_exists( 'SocialSnap' ) ) {
 			require_once SOCIALSNAP_PLUGIN_DIR . 'includes/class-click-to-tweet.php';
 			require_once SOCIALSNAP_PLUGIN_DIR . 'includes/class-click-to-tweet-widget.php';
 
-			// Compatibility.
-			require_once SOCIALSNAP_PLUGIN_DIR . 'includes/compatibility/class-fsb-compatibility.php';
-			require_once SOCIALSNAP_PLUGIN_DIR . 'includes/compatibility/class-sw-compatibility.php';
-			require_once SOCIALSNAP_PLUGIN_DIR . 'includes/compatibility/class-mashshare-compatibility.php';
-			require_once SOCIALSNAP_PLUGIN_DIR . 'includes/compatibility/class-dpsp-compatibility.php';
+			// Compatibility (page builders only; legacy plugin importers were
+			// removed in 1.5, see changelog).
 			require_once SOCIALSNAP_PLUGIN_DIR . 'includes/compatibility/class-oxygen-compatibility.php';
 			require_once SOCIALSNAP_PLUGIN_DIR . 'includes/compatibility/class-bricksbuilder-compatibility.php';
 

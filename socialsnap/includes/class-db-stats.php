@@ -142,11 +142,13 @@ class SocialSnap_Stats extends SocialSnap_DB {
 			$order = 'DESC';
 		}
 
-		// Check for primed cache
+		// Check for primed cache. The "last changed" marker is part of the key so
+		// a statistics write invalidates these entries without flushing the cache.
+		$last_changed = wp_cache_get_last_changed( 'socialsnap_stats' );
 		if ( true === $count ) {
-			$cache_key = md5( 'socialsnap_stats_count' . serialize( $args ) );
+			$cache_key = md5( 'socialsnap_stats_count' . serialize( $args ) . $last_changed );
 		} else {
-			$cache_key = md5( 'socialsnap_stats_' . serialize( $args ) );
+			$cache_key = md5( 'socialsnap_stats_' . serialize( $args ) . $last_changed );
 		}
 		$results = wp_cache_get( $cache_key, 'socialsnap_stats' );
 

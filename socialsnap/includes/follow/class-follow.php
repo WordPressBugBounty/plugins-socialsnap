@@ -390,9 +390,16 @@ class SocialSnap_Social_Follow {
 		$data = str_replace( '\\', '', sanitize_text_field( $_POST['sf_networks'] ) );
 		$data = json_decode( $data, true );
 
-		$network             = $data['network'];
-		$authorized_networks = $data['authorized'];
-		$configured_networks = $data['configured'];
+		if ( ! is_array( $data ) ) {
+			wp_send_json_error();
+		}
+
+		$network = isset( $data['network'] ) ? sanitize_key( $data['network'] ) : '';
+
+		// Use the server side configuration populated in init(). The authorized
+		// tokens and the network config must never be taken from the browser.
+		$authorized_networks = $this->authorized_networks;
+		$configured_networks = $this->configured_networks;
 
 		if ( ! isset( $configured_networks[ $network ] ) ) {
 			wp_send_json_error();
@@ -677,9 +684,10 @@ class SocialSnap_Social_Follow {
 			return;
 		}
 
+		// Note: the authorized networks (which include OAuth tokens on Pro) are
+		// deliberately NOT exposed here. The AJAX handler reads them server-side.
 		$networks = array(
 			'networks'            => $this->expired_counts,
-			'authorized'          => $this->authorized_networks,
 			'configured_networks' => $this->configured_networks,
 			'security'            => wp_create_nonce( 'socialsnap_social_follow_count' ),
 		);

@@ -870,18 +870,20 @@ function socialsnap_get_post_types_ids( $args = array() ) {
  */
 function socialsnap_get_ip() {
 
-	$ip = '127.0.0.1';
+	// REMOTE_ADDR is the only address a visitor cannot forge, so it is the
+	// default. The per-hit de-duplication for share and like counts relies on a
+	// trustworthy IP, so the Client-IP and X-Forwarded-For headers are NOT
+	// trusted here: a visitor can set them to any value and inflate counts. A
+	// site behind a proxy or CDN (where REMOTE_ADDR is the edge) can restore the
+	// real client IP through the socialsnap_user_ip filter, and should only
+	// trust a forwarded header when the request actually comes from its proxy.
+	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? wp_unslash( $_SERVER['REMOTE_ADDR'] ) : '';
 
-	if ( ! empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
-		$ip = sanitize_text_field( $_SERVER['HTTP_CLIENT_IP'] );
-	} elseif ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-		$ip = sanitize_text_field( $_SERVER['HTTP_X_FORWARDED_FOR'] );
-	} elseif ( ! empty( $_SERVER['REMOTE_ADDR'] ) ) {
-		$ip = sanitize_text_field( $_SERVER['REMOTE_ADDR'] );
+	if ( false === filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+		$ip = '127.0.0.1';
 	}
-	// Fix potential CSV returned from $_SERVER variables
-	$ip_array = array_map( 'trim', explode( ',', $ip ) );
-	return $ip_array[0];
+
+	return apply_filters( 'socialsnap_user_ip', $ip );
 }
 
 /**
@@ -914,6 +916,41 @@ function socialsnap_format_number( $number ) {
 }
 
 /**
+ * Invalidate the Social Snap statistics object cache.
+ *
+ * Bumps the "last changed" marker for the socialsnap_stats cache group instead
+ * of flushing the entire object cache, so writing a statistics row no longer
+ * empties an unrelated, site wide Redis or Memcached cache.
+ *
+ * @since 1.4.3
+ * @return void
+ */
+function socialsnap_invalidate_stats_cache() {
+	wp_cache_set( 'last_changed', microtime(), 'socialsnap_stats' );
+}
+
+/**
+ * Treat the plugin's own post meta keys as protected.
+ *
+ * Keys beginning with "ss_" can no longer be added or edited through the
+ * built in Custom Fields box by users who could otherwise plant raw values
+ * there. The plugin's own update_post_meta() calls are not affected, because
+ * this filter only governs the Custom Fields UI.
+ *
+ * @since 1.4.3
+ * @param bool   $protected Whether the key is protected.
+ * @param string $meta_key  Meta key.
+ * @return bool
+ */
+function socialsnap_protect_meta( $protected, $meta_key ) {
+	if ( is_string( $meta_key ) && 0 === strpos( $meta_key, 'ss_' ) ) {
+		return true;
+	}
+	return $protected;
+}
+add_filter( 'is_protected_meta', 'socialsnap_protect_meta', 10, 2 );
+
+/**
  * Add a row to Social Snap Statistics DB if no similar rows exist.
  *
  * @since 1.0.0
@@ -924,7 +961,10 @@ function socialsnap_add_to_stats_db( $data ) {
 	$network = isset( $data['network'] ) ? sanitize_text_field( $data['network'] ) : '';
 	$post_id = isset( $data['post_id'] ) ? intval( sanitize_text_field( $data['post_id'] ) ) : '';
 	$type    = isset( $data['type'] ) ? sanitize_text_field( $data['type'] ) : '';
-	$user_ip = isset( $data['ip_address'] ) ? $data['ip_address'] : socialsnap_get_ip();
+	// Always derive the IP server-side. A caller (including the public AJAX
+	// endpoints) must not be able to supply it, since the one-hit-per-IP
+	// de-duplication below relies on it being trustworthy.
+	$user_ip = socialsnap_get_ip();
 	$count   = isset( $data['count'] ) ? intval( $data['count'] ) : 0;
 
 	$stats = array(

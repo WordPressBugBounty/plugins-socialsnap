@@ -2,8 +2,8 @@
 Contributors: socialsnap
 Tags: social share, share buttons, click to tweet, floating share, social media
 Requires at least: 4.6
-Tested up to: 6.9
-Stable tag: 1.4.2
+Tested up to: 7.1
+Stable tag: 1.5
 Requires PHP: 5.2.4
 License: GNU General Public License v2.0 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -265,6 +265,12 @@ Yes, Social Snap has full translation and localization support via the "socialsn
 If Social Snap is not available in your language, yet, you can <a href="https://translate.wordpress.org/projects/wp-plugins/socialsnap">help translate it</a>.
 
 == Changelog ==
+
+= 1.5 =
+- Security: Removed the legacy Social Pug, Social Warfare, MashShare and Flat Social Buttons import tools, which fixes a PHP Object Injection issue (CVE-2026-118080) in the Social Pug importer.
+- Security: Hardened the public share, like, Click to Tweet and follow count AJAX endpoints to validate the network and post, ignore browser supplied IP and configuration, and no longer expose connected account data in the page.
+- Security: The share count reset link now requires a nonce, and writing a statistics row no longer flushes the whole object cache.
+
 
 = 1.4.2 =
 - Fixed: Compatibility with WordPress guidelines.

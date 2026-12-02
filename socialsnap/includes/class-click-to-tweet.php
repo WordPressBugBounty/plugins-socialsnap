@@ -246,8 +246,26 @@ class SocialSnap_Click_To_Tweet {
 		$click_data = str_replace( '\\', '', sanitize_text_field( $_POST['ss_click_data'] ) );
 		$click_data = json_decode( $click_data, true );
 
-		$click_data['type']    = 'ctt';
-		$click_data['network'] = 'ctt';
+		if ( ! is_array( $click_data ) ) {
+			wp_send_json_error();
+		}
+
+		$post_id = isset( $click_data['post_id'] ) ? intval( $click_data['post_id'] ) : 0;
+
+		// Record clicks for the homepage (-1) or a single published post only.
+		if ( -1 !== $post_id && 'publish' !== get_post_status( $post_id ) ) {
+			wp_send_json_error();
+		}
+
+		// Rebuild the payload from validated values only; never pass through
+		// attacker controlled extras such as ip_address.
+		$click_data = array(
+			'type'     => 'ctt',
+			'network'  => 'ctt',
+			'post_id'  => $post_id,
+			'location' => isset( $click_data['location'] ) ? sanitize_text_field( $click_data['location'] ) : '',
+			'url'      => isset( $click_data['url'] ) ? esc_url_raw( $click_data['url'] ) : '',
+		);
 
 		// Add to Stats DB. This function will validate and sanitize data.
 		$ctt_count = socialsnap_add_to_stats_db( $click_data );

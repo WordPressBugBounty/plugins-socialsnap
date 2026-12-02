@@ -234,7 +234,7 @@ abstract class SocialSnap_DB {
 
 		$wpdb->insert( $this->table_name, $data, $column_formats );
 
-		wp_cache_flush();
+		socialsnap_invalidate_stats_cache();
 
 		do_action( 'socialsnap_post_insert_' . $type, $wpdb->insert_id, $data );
 
@@ -300,7 +300,7 @@ abstract class SocialSnap_DB {
 			return false;
 		}
 
-		wp_cache_flush();
+		socialsnap_invalidate_stats_cache();
 
 		do_action( 'socialsnap_post_update_' . $type, $data );
 
@@ -331,7 +331,7 @@ abstract class SocialSnap_DB {
 			return false;
 		}
 
-		wp_cache_flush();
+		socialsnap_invalidate_stats_cache();
 
 		do_action( 'socialsnap_post_delete', $row_id );
 
@@ -363,7 +363,7 @@ abstract class SocialSnap_DB {
 			return false;
 		}
 
-		wp_cache_flush();
+		socialsnap_invalidate_stats_cache();
 
 		do_action( 'socialsnap_post_delete', $row_id );
 

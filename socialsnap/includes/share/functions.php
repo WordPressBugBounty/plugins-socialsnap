@@ -437,12 +437,23 @@ function socialsnap_refresh_share_counts() {
 	$_data = json_decode( $_data, true );
 
 	// Sanitize data.
-	$url      = isset( $_data['url'] ) ? esc_url_raw( $_data['url'] ) : '';
-	$post_id  = isset( $_data['post_id'] ) ? intval( sanitize_text_field( $_data['post_id'] ) ) : '';
-	$networks = isset( $_data['networks'] ) ? $_data['networks'] : array();
+	$post_id  = isset( $_data['post_id'] ) ? intval( $_data['post_id'] ) : 0;
+	$networks = isset( $_data['networks'] ) ? (array) $_data['networks'] : array();
 
-	// Both URL and post ID are required.
-	if ( ! $url || ! $post_id ) {
+	// Derive the URL from the post server-side. A browser supplied URL must not
+	// be trusted, otherwise any post's share count could be set from the count
+	// of an unrelated page.
+	if ( -1 === $post_id ) {
+		$url = home_url( '/' );
+	} elseif ( $post_id > 0 && 'publish' === get_post_status( $post_id ) ) {
+		$url = get_permalink( $post_id );
+	} else {
+		wp_send_json_error();
+	}
+
+	// This endpoint is public so the front end can refresh counts, but only when
+	// the cached counts have actually expired. A logged in manager may force it.
+	if ( ! socialsnap_share_count_expired( $url, $post_id ) && ! current_user_can( apply_filters( 'socialsnap_manage_cap', 'manage_options' ) ) ) {
 		wp_send_json_error();
 	}
 
@@ -524,7 +535,10 @@ function socialsnap_reset_share_counts() {
 		return;
 	}
 
-	if ( ! isset( $_GET['ss_reset_share_count'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+	// Require a valid nonce so the reset cannot be triggered by CSRF (for
+	// example an <img> tag pointing at ?ss_reset_share_count on a post URL).
+	if ( ! isset( $_GET['ss_reset_share_count'] )
+		|| ! wp_verify_nonce( sanitize_key( wp_unslash( $_GET['ss_reset_share_count'] ) ), 'socialsnap_reset_share_count' ) ) {
 		return;
 	}
 

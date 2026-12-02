@@ -1,5 +1,11 @@
 == Changelog ==
 
+= 1.5 =
+- Security: Removed the legacy Social Pug, Social Warfare, MashShare and Flat Social Buttons import tools, which fixes a PHP Object Injection issue (CVE-2026-118080) in the Social Pug importer.
+- Security: Hardened the public share, like, Click to Tweet and follow count AJAX endpoints to validate the network and post, ignore browser supplied IP and configuration, and no longer expose connected account data in the page.
+- Security: The share count reset link now requires a nonce, and writing a statistics row no longer flushes the whole object cache.
+
+
 = 1.4.2 =
 - Fixed: Compatibility with WordPress guidelines.
 
