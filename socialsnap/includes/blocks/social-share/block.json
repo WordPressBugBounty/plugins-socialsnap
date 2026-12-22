@@ -1,0 +1,93 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "socialsnap/social-share",
+	"title": "Social Share",
+	"category": "socialsnap",
+	"description": "Buttons to share this page on social networks.",
+	"keywords": [
+		"share",
+		"buttons",
+		"social"
+	],
+	"textdomain": "socialsnap",
+	"attributes": {
+		"networks": {
+			"type": "string",
+			"default": ""
+		},
+		"share_label": {
+			"type": "string"
+		},
+		"align": {
+			"type": "string",
+			"default": "left"
+		},
+		"shape": {
+			"type": "string",
+			"default": "rounded"
+		},
+		"size": {
+			"type": "string",
+			"default": "small"
+		},
+		"labels": {
+			"type": "string",
+			"default": "label"
+		},
+		"spacing": {
+			"type": "boolean",
+			"default": true
+		},
+		"hide_on_mobile": {
+			"type": "boolean",
+			"default": false
+		},
+		"total": {
+			"type": "boolean",
+			"default": false
+		},
+		"all_networks": {
+			"type": "boolean",
+			"default": true
+		},
+		"inline_total_style": {
+			"type": "string",
+			"default": "none"
+		},
+		"total_share_placement": {
+			"type": "string",
+			"default": "left"
+		},
+		"hover_animation": {
+			"type": "string",
+			"default": "ss-hover-animation-fade"
+		},
+		"share_target": {
+			"type": "string"
+		},
+		"share_text": {
+			"type": "string"
+		},
+		"button_color": {
+			"type": "string"
+		},
+		"icon_color": {
+			"type": "string"
+		}
+	},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"example": {
+		"attributes": {
+			"networks": "facebook\ntwitter\nlinkedin"
+		}
+	},
+	"editorScript": "socialsnap-block-editor-js",
+	"editorStyle": "socialsnap-block-editor-style"
+}

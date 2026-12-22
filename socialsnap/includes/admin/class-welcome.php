@@ -210,7 +210,7 @@ class SocialSnap_Welcome extends SocialSnap_Admin_Page {
 
 						</div>
 						<h5><?php esc_html_e( 'Click to Tweet Boxes', 'socialsnap' ); ?></h5>
-						<p><?php esc_html_e( 'An effective tool for increasing your site engagement and getting more shares on X (Twitter). ', 'socialsnap' ); ?></p>
+						<p><?php esc_html_e( 'An effective tool for increasing your site engagement and getting more shares on X. ', 'socialsnap' ); ?></p>
 					</div>
 
 					<div class="ss-col-6">

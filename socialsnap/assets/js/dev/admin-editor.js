@@ -13,14 +13,7 @@
 		 */
 		init: function() {
 
-			// Document ready
-			$(document).ready( SocialSnapEditor.ready );
-
-			// Window load
-			$(window).on( 'load', SocialSnapEditor.load );
-
-			// Window resize
-			$(window).ss_smartresize( SocialSnapEditor.resize );
+			$(SocialSnapEditor.ready);
 		},
 
 		//--------------------------------------------------------------------//
@@ -35,24 +28,6 @@
 		ready: function() {
 			SocialSnapEditor.binds();
 			SocialSnapEditor.countChars();
-		},
-
-		/**
-		 * Window load.
-		 *
-		 * @since 1.0.0
-		 */
-		load: function() {
-
-		},
-
-		/**
-		 * Window resize.
-		 *
-		 * @since 1.0.0
-		 */
-		resize: function() {
-
 		},
 
 		//--------------------------------------------------------------------//
@@ -93,8 +68,7 @@
 
 			// Clear all fields
 			$( "#ss-modal input[type=text]:not(.ss-has-default), #ss-modal textarea:not(.ss-has-default)").val('');
-			$( "#ss-modal select option" ).removeAttr( 'selected' );
-			$( "#ss-modal select option:first" ).attr( 'selected', 'selected' );
+			$( "#ss-modal select" ).prop( "selectedIndex", 0 );
 		},
 
 
@@ -166,20 +140,17 @@
 				// Add the shortcode into the editor
 				if ( element === 'ss-click-to-tweet-editor' ) {
 
-					console.log($('#ss_ctt_tweet_content').val());
-					console.log(encodeString($('#ss_ctt_tweet_content').val()));
-					
 					shortcode += '[ss_click_to_tweet';
 					shortcode += ' tweet="' + encodeString( $('#ss_ctt_tweet_content').val() ) + '"';
 					shortcode += ' content="' + encodeString( $('#ss_ctt_quote_content').val() ) + '"';
-					shortcode += ' style="' + $('#ss_ctt_style option:selected').val() + '"';
+					shortcode += ' style="' + $('#ss_ctt_style option:checked').val() + '"';
 					
-					if ( 'default' !== $('#ss_ctt_post_link option:selected').val() ) {
-						shortcode += ' link="' + $('#ss_ctt_post_link option:selected').val() + '"';
+					if ( 'default' !== $('#ss_ctt_post_link option:checked').val() ) {
+						shortcode += ' link="' + $('#ss_ctt_post_link option:checked').val() + '"';
 					}
 
-					if ( 'default' !== $('#ss_ctt_include_via option:selected').val() ) {
-						shortcode += ' via="' + $('#ss_ctt_include_via option:selected').val() + '"';
+					if ( 'default' !== $('#ss_ctt_include_via option:checked').val() ) {
+						shortcode += ' via="' + $('#ss_ctt_include_via option:checked').val() + '"';
 					}
 
 					shortcode += ']';
@@ -195,25 +166,25 @@
 						shortcode += ' networks="' + $('#ss_ss_networks').val() + '"';						
 					}
 					
-					shortcode += ' align="' + $('#ss_ss_button_align option:selected').val() + '"';
-					shortcode += ' shape="' + $('#ss_ss_button_shape option:selected').val() + '"';
-					shortcode += ' size="' + $('#ss_ss_button_size option:selected').val() + '"';
-					shortcode += ' labels="' + $('#ss_ss_button_labels option:selected').val() + '"';
+					shortcode += ' align="' + $('#ss_ss_button_align option:checked').val() + '"';
+					shortcode += ' shape="' + $('#ss_ss_button_shape option:checked').val() + '"';
+					shortcode += ' size="' + $('#ss_ss_button_size option:checked').val() + '"';
+					shortcode += ' labels="' + $('#ss_ss_button_labels option:checked').val() + '"';
 					shortcode += ' spacing="' + ( $('#ss_ss_button_spacing').is(':checked') ? 1 : 0 ) + '"';
 					shortcode += ' hide_on_mobile="' + ( $('#ss_ss_hide_on_mobile').is(':checked') ? 1 : 0 ) + '"';
 					shortcode += ' total="' + ( $('#ss_ss_total_count').is(':checked') ? 1 : 0 ) + '"';
 					shortcode += ' all_networks="' + ( $('#ss_ss_all_networks').is(':checked') ? 1 : 0 ) + '"';
 					
 					if ( $('#ss_ss_total_count_style').length ) {
-						shortcode += ' inline_total_style="' + $('#ss_ss_total_count_style option:selected').val() + '"';
+						shortcode += ' inline_total_style="' + $('#ss_ss_total_count_style option:checked').val() + '"';
 					}
 
 					if ( $('#ss_ss_total_count_placement').length ) {
-						shortcode += ' total_share_placement="'+ $('#ss_ss_total_count_placement option:selected').val() +'"';
+						shortcode += ' total_share_placement="'+ $('#ss_ss_total_count_placement option:checked').val() +'"';
 					}
 
 					if ( $('#ss_ss_hover_animation').length ) {
-						shortcode += ' hover_animation="' + $('#ss_ss_hover_animation option:selected').val() + '"';
+						shortcode += ' hover_animation="' + $('#ss_ss_hover_animation option:checked').val() + '"';
 					}
 
 					if ( $('#ss_ss_button_target_editor').length && $('#ss_ss_button_target_editor').val() ) {
@@ -244,7 +215,7 @@
 						'labels'			: 'ss_sf_button_labels',
 					};
 
-					$.each( options, function(index, el) {
+					Object.entries( options ).forEach( function([ index, el ]) {
 						if ( $('#' + el ).val() !== 'default' ) {
 							shortcode += ' ' + index + '="' + $('#' + el ).val() + '"';
 						}
@@ -357,7 +328,7 @@
 			});
 
 			$('#ss-sap-meta-settings').on( 'click', function(e) {
-				$('.ss-metabox-tabs a[href="#ss-sap-metabox"]').click(); 
+				$('.ss-metabox-tabs a[href="#ss-sap-metabox"]').trigger('click'); 
 			});
 		},
 
@@ -398,4 +369,4 @@
 	SocialSnapEditor.init();
 	window.socialsnapeditor = SocialSnapEditor;
 
-})(jQuery);
+})(socialsnapDom);

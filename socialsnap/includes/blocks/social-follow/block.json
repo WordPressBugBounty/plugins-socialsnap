@@ -1,0 +1,77 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "socialsnap/social-follow",
+	"title": "Social Follow",
+	"category": "socialsnap",
+	"description": "Links to your social profiles, with follower counts.",
+	"keywords": [
+		"follow",
+		"profiles",
+		"social"
+	],
+	"textdomain": "socialsnap",
+	"attributes": {
+		"networks": {
+			"type": "string",
+			"default": "twitter\nfacebook\npinterest"
+		},
+		"scheme": {
+			"type": "string",
+			"default": "default"
+		},
+		"columns": {
+			"type": "string",
+			"default": "1"
+		},
+		"size": {
+			"type": "string",
+			"default": "regular"
+		},
+		"spacing": {
+			"type": "boolean",
+			"default": true
+		},
+		"labels": {
+			"type": "boolean",
+			"default": true
+		},
+		"buttonFollowers": {
+			"type": "boolean",
+			"default": true
+		},
+		"totalFollowers": {
+			"type": "boolean",
+			"default": true
+		},
+		"vertical": {
+			"type": "boolean",
+			"default": false
+		},
+		"buttonColor": {
+			"type": "string"
+		},
+		"iconColor": {
+			"type": "string"
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"example": {
+		"attributes": {
+			"networks": "facebook\ntwitter\npinterest",
+			"columns": "3"
+		}
+	},
+	"editorScript": "socialsnap-block-editor-js",
+	"editorStyle": "socialsnap-block-editor-style"
+}

@@ -1,0 +1,62 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "socialsnap/click-to-tweet",
+	"title": "Click to Tweet",
+	"category": "socialsnap",
+	"description": "A quote that visitors can post on X with one click.",
+	"keywords": [
+		"x",
+		"twitter",
+		"quote"
+	],
+	"textdomain": "socialsnap",
+	"attributes": {
+		"content": {
+			"type": "string"
+		},
+		"tweet": {
+			"type": "string"
+		},
+		"label": {
+			"type": "string"
+		},
+		"design": {
+			"type": "string",
+			"default": "default"
+		},
+		"via": {
+			"type": "string",
+			"default": "default"
+		},
+		"link": {
+			"type": "string",
+			"default": "default"
+		},
+		"style": {
+			"type": [
+				"object",
+				"string"
+			]
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"example": {
+		"attributes": {
+			"content": "Good content deserves to be shared.",
+			"design": "1"
+		}
+	},
+	"editorScript": "socialsnap-block-editor-js",
+	"editorStyle": "socialsnap-block-editor-style"
+}

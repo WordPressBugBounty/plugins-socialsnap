@@ -30,7 +30,7 @@ $config = array(
 								'mobile_visibility'  => 'on',
 							),
 							'twitter'  => array(
-								'text'               => __( 'X (Twitter)', 'socialsnap' ),
+								'text'               => __( 'X', 'socialsnap' ),
 								'desktop_visibility' => 'on',
 								'mobile_visibility'  => 'on',
 							),
@@ -91,8 +91,8 @@ $config = array(
 					),
 					'ss_ss_twitter_count_provider'      => array(
 						'id'      => 'ss_ss_twitter_count_provider',
-						'name'    => esc_html__( 'Twitter Share Count Provider:', 'socialsnap' ),
-						'desc'    => esc_html__( 'Choose if you want to connect with a third party service to track your Twitter share counts or use our button click tracking method.', 'socialsnap' ),
+						'name'    => esc_html__( 'X Share Count Provider:', 'socialsnap' ),
+						'desc'    => esc_html__( 'Choose if you want to connect with a third party service to track your X share counts or use our button click tracking method.', 'socialsnap' ),
 						'pro'     => true,
 						'type'    => 'dropdown',
 						'options' => array(
@@ -945,7 +945,7 @@ $config = array(
 									'username' => '',
 									'url'      => '',
 								),
-								'label'            => __( 'Follow us on Twitter', 'socialsnap' ),
+								'label'            => __( 'Follow us on X', 'socialsnap' ),
 								'manual_followers' => '',
 							),
 							'pinterest' => array(
@@ -1082,7 +1082,7 @@ $config = array(
 			'ss_ctt_include_via'   => array(
 				'id'      => 'ss_ctt_include_via',
 				'name'    => esc_html__( 'Include via @username', 'socialsnap' ),
-				'desc'    => esc_html__( 'Twitter username from Social Identity tab will be appended to the end of the Tweet with the text “via @username”.', 'socialsnap' ),
+				'desc'    => esc_html__( 'X username from Social Identity tab will be appended to the end of the Tweet with the text “via @username”.', 'socialsnap' ),
 				'type'    => 'toggle',
 				'default' => true,
 			),
@@ -1096,7 +1096,7 @@ $config = array(
 			'ss_ctt_related'       => array(
 				'id'      => 'ss_ctt_related',
 				'name'    => esc_html__( 'Related Accounts', 'socialsnap' ),
-				'desc'    => esc_html__( 'Suggest up to two Twitter @usernames related to the Tweet. Twitter may suggest these accounts to follow after the user posts their Tweet.', 'socialsnap' ),
+				'desc'    => esc_html__( 'Suggest up to two X @usernames related to the Tweet. X may suggest these accounts to follow after the user posts their Tweet.', 'socialsnap' ),
 				'type'    => 'ctt_related',
 				'default' => true,
 			),
@@ -1140,14 +1140,14 @@ $config = array(
 		'fields' => array(
 			'ss_social_identity_twitter' => array(
 				'id'          => 'ss_social_identity_twitter',
-				'name'        => __( 'X (Twitter)', 'socialsnap' ),
+				'name'        => __( 'X', 'socialsnap' ),
 				'parent_name' => __( 'Social Identity', 'socialsnap' ),
-				'desc'        => __( 'Enter your Twitter info here.', 'socialsnap' ),
+				'desc'        => __( 'Enter your X info here.', 'socialsnap' ),
 				'fields'      => array(
 					'ss_twitter_username' => array(
 						'id'          => 'ss_twitter_username',
-						'name'        => esc_html__( 'X (Twitter) Username', 'socialsnap' ),
-						'desc'        => __( 'Enter your Twitter @username. This is used for Twitter share functionality (via @username).', 'socialsnap' ),
+						'name'        => esc_html__( 'X Username', 'socialsnap' ),
+						'desc'        => __( 'Enter your X @username. This is used for X share functionality (via @username).', 'socialsnap' ),
 						'type'        => 'text',
 						'placeholder' => '@username',
 					),
@@ -1295,7 +1295,7 @@ $config = array(
 	'ss_boost_old_posts'    => array(
 		'id'     => 'ss_boost_old_posts',
 		'name'   => esc_html__( 'Boost Old Posts', 'socialsnap' ),
-		'desc'   => __( 'Revive your old posts by automatically sharing them on Twitter and LinkedIn.', 'socialsnap' ),
+		'desc'   => __( 'Revive your old posts by automatically sharing them on Facebook, X, LinkedIn, Threads, Bluesky and more.', 'socialsnap' ),
 		'icon'   => 'analytics',
 		'pro'    => true,
 		'fields' => array(
@@ -1311,7 +1311,7 @@ $config = array(
 	'ss_social_auto_poster' => array(
 		'id'     => 'ss_social_auto_poster',
 		'name'   => esc_html__( 'Social Auto-Poster', 'socialsnap' ),
-		'desc'   => __( 'Automatically share your new posts to Twitter and LinkedIn.', 'socialsnap' ),
+		'desc'   => __( 'Automatically share your new posts to Facebook, X, LinkedIn, Threads, Bluesky and more.', 'socialsnap' ),
 		'icon'   => 'plus',
 		'pro'    => true,
 		'fields' => array(

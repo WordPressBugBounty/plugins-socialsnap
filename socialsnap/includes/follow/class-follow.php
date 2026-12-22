@@ -95,9 +95,6 @@ class SocialSnap_Social_Follow {
 		// Add live preview.
 		add_action( 'socialsnap_live_preview', array( $this, 'preview_settings' ) );
 
-		// Add support for Block Editor.
-		add_action( 'plugins_loaded', array( $this, 'block_editor_support' ) );
-
 		// Filter only configured networks.
 		add_filter( 'socialsnap_configured_networks', array( $this, 'get_configured_networks' ) );
 
@@ -186,7 +183,7 @@ class SocialSnap_Social_Follow {
 								'username' => '',
 								'url'      => '',
 							),
-							/* translators: $1%s is network name */
+							/* translators: %1$s is network name */
 							'label'            => wp_kses_post( sprintf( __( 'Follow us on %1$s', 'socialsnap' ), socialsnap_get_network_name( $network ) ) ),
 							'manual_followers' => '',
 						);
@@ -225,8 +222,8 @@ class SocialSnap_Social_Follow {
 		$class = apply_filters( 'socialsnap_follow_networks_shortcode_class', $class );
 		$class = implode( ' ', $class );
 
-		// Enqueue assets.
-		socialsnap_enqueue_assets();
+		// Enqueue the style. The script only updates counts: expired_counts() enqueues it.
+		socialsnap_enqueue_assets( false );
 
 		ob_start();
 
@@ -333,8 +330,10 @@ class SocialSnap_Social_Follow {
 			// No stored value, we need to refresh counts.
 			if ( false === $cache ) {
 
-				$this->expired_counts[] = $network;
-				$this->expired_counts   = array_unique( $this->expired_counts );
+				if ( ! get_site_transient( 'socialsnap_follow_retry_' . $network . '_' . $network_settings['profile']['username'] ) ) {
+					$this->expired_counts[] = $network;
+					$this->expired_counts   = array_unique( $this->expired_counts );
+				}
 
 				// Check if we have some previously stored value.
 				$c = get_option( 'socialsnap_follow_count_' . $network . '_' . $network_settings['profile']['username'] );
@@ -408,6 +407,21 @@ class SocialSnap_Social_Follow {
 		$result   = false;
 		$username = isset( $configured_networks[ $network ]['profile'], $configured_networks[ $network ]['profile']['username'] ) ? $configured_networks[ $network ]['profile']['username'] : false;
 
+		// Anyone can call this, so contact the network only when there is no
+		// stored count and the last attempt did not just fail.
+		$cached = get_site_transient( 'socialsnap_follow_count_' . $network . '_' . $username );
+
+		if ( is_numeric( $cached ) ) {
+			wp_send_json_success( array( 'count' => socialsnap_format_number( (int) $cached ) ) );
+		}
+
+		if ( is_wp_error( $cached ) || get_site_transient( 'socialsnap_follow_retry_' . $network . '_' . $username ) ) {
+			wp_send_json_error();
+		}
+
+		// Holds back other visitors while this request waits for the network.
+		set_site_transient( 'socialsnap_follow_retry_' . $network . '_' . $username, 1, HOUR_IN_SECONDS );
+
 		// We can obtain follower count automatically without authentication.
 		if ( in_array( $network, socialsnap_social_follow_networks_automatic() ) ) {
 			$result = $this->get_automatic_follow_count( $network, $configured_networks[ $network ] );
@@ -431,6 +445,7 @@ class SocialSnap_Social_Follow {
 				}
 
 				set_site_transient( 'socialsnap_follow_count_' . $network . '_' . $username, (int) $result, 24 * 60 * 60 );
+				delete_site_transient( 'socialsnap_follow_retry_' . $network . '_' . $username );
 				wp_send_json_success( array( 'count' => socialsnap_format_number( (int) $result ) ) );
 			} elseif ( is_wp_error( $result ) ) {
 				set_site_transient( 'socialsnap_follow_count_' . $network . '_' . $username, $result, 6 * 60 * 60 );
@@ -459,8 +474,13 @@ class SocialSnap_Social_Follow {
 			}
 
 			$count     = false;
-			$url       = sprintf( 'http://www.pinterest.com/%1$s/', $data['profile']['username'] );
+			$url       = sprintf( 'https://www.pinterest.com/%1$s/', $data['profile']['username'] );
+			$timeout   = ini_set( 'default_socket_timeout', '10' ); // phpcs:ignore
 			$meta_tags = get_meta_tags( esc_url( $url ) );
+
+			if ( false !== $timeout ) {
+				ini_set( 'default_socket_timeout', $timeout ); // phpcs:ignore
+			}
 
 			if ( is_array( $meta_tags ) && isset( $meta_tags['pinterestapp:followers'] ) ) {
 				$count = (int) $meta_tags['pinterestapp:followers'];
@@ -573,6 +593,8 @@ class SocialSnap_Social_Follow {
 			return;
 		}
 
+		$saved_networks = $follow_networks;
+
 		// Go to through each network.
 		foreach ( $follow_networks as $id => $options ) {
 
@@ -601,27 +623,10 @@ class SocialSnap_Social_Follow {
 			}
 		}
 
-		// Update the options.
-		update_socialsnap_settings( 'ss_social_follow_connect_networks', $follow_networks );
-	}
-
-	/**
-	 * Register Block for Social Follow.
-	 *
-	 * @since 1.0.0
-	 */
-	public function block_editor_support() {
-
-		if ( ! function_exists( 'register_block_type' ) ) {
-			return;
+		// Update the options, only if a profile changed.
+		if ( $saved_networks !== $follow_networks ) {
+			update_socialsnap_settings( 'ss_social_follow_connect_networks', $follow_networks );
 		}
-
-		register_block_type(
-			'socialsnap/social-follow',
-			array(
-				'render_callback' => array( $this, 'block_editor_social_follow' ),
-			)
-		);
 	}
 
 	/**
@@ -631,7 +636,6 @@ class SocialSnap_Social_Follow {
 	 * @since 1.0.0
 	 */
 	public function block_editor_social_follow( $attributes ) {
-		ob_start();
 
 		$defaults = array(
 			'networks'        => 'twitter;facebook;pinterest',
@@ -643,6 +647,8 @@ class SocialSnap_Social_Follow {
 			'vertical'        => false,
 			'scheme'          => 'default',
 			'labels'          => true,
+			'buttonColor'     => '',
+			'iconColor'       => '',
 		);
 
 		$attributes['networks'] = isset( $attributes['networks'] ) ? $attributes['networks'] : 'twitter;facebook;pinterest';
@@ -652,21 +658,25 @@ class SocialSnap_Social_Follow {
 
 		$attributes = wp_parse_args( $attributes, $defaults );
 
-		$shortcode  = '[ss_social_follow';
-		$shortcode .= ' networks="' . $attributes['networks'] . '"';
-		$shortcode .= ' total_followers="' . $attributes['totalFollowers'] . '"';
-		$shortcode .= ' button_followers="' . $attributes['buttonFollowers'] . '"';
-		$shortcode .= ' size="' . $attributes['size'] . '"';
-		$shortcode .= ' spacing="' . $attributes['spacing'] . '"';
-		$shortcode .= ' columns="' . $attributes['columns'] . '"';
-		$shortcode .= ' vertical="' . $attributes['vertical'] . '"';
-		$shortcode .= ' scheme="' . $attributes['scheme'] . '"';
-		$shortcode .= ' labels="' . $attributes['labels'] . '"';
-		$shortcode .= ']';
+		// Call the shortcode directly: attributes put into a shortcode string
+		// could close it and start another one.
+		$atts = array(
+			'networks'         => $attributes['networks'],
+			'total_followers'  => $attributes['totalFollowers'],
+			'button_followers' => $attributes['buttonFollowers'],
+			'size'             => $attributes['size'],
+			'spacing'          => $attributes['spacing'],
+			'columns'          => $attributes['columns'],
+			'vertical'         => $attributes['vertical'],
+			'scheme'           => $attributes['scheme'],
+			'labels'           => $attributes['labels'],
+		);
 
-		echo do_shortcode( $shortcode );
-
-		return ob_get_clean();
+		return SocialSnap_Blocks::wrap(
+			$this->register_shortcodes( socialsnap_block_shortcode_atts( $atts ) ),
+			$attributes['buttonColor'],
+			$attributes['iconColor']
+		);
 	}
 
 	/**
@@ -682,6 +692,10 @@ class SocialSnap_Social_Follow {
 
 		if ( socialsnap_is_amp_page() ) {
 			return;
+		}
+
+		if ( ! is_admin() ) {
+			socialsnap_enqueue_assets();
 		}
 
 		// Note: the authorized networks (which include OAuth tokens on Pro) are

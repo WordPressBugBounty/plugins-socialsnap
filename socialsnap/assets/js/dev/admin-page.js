@@ -12,14 +12,7 @@
 		 * @since 1.0.0
 		 */
 		init: function() {
-			// Document ready
-			$(document).ready( SocialSnapPage.ready );
-
-			// Window load
-			$(window).on( 'load', SocialSnapPage.load );
-
-			// Window resize
-			$(window).ss_smartresize( SocialSnapPage.resize );
+			$(SocialSnapPage.ready);
 		},
 
 		//--------------------------------------------------------------------//
@@ -36,23 +29,6 @@
 			SocialSnapPage.subscribeAction();
 		},
 
-		/**
-		 * Window load.
-		 *
-		 * @since 1.0.0
-		 */
-		load: function() {
-
-		},
-
-		/**
-		 * Window resize.
-		 *
-		 * @since 1.0.0
-		 */
-		resize: function() {
-		},
-
 		//--------------------------------------------------------------------//
 		// Functions
 		//--------------------------------------------------------------------//
@@ -64,7 +40,7 @@
 		 */
 		 bindActions: function() {
 
-		 	$('.ss-video-image-placeholder').click(function(e) {
+		 	$('.ss-video-image-placeholder').on('click', function(e) {
 		 		e.preventDefault();
 
 		 		$(this).parent().find( 'iframe' )[0].src += "&autoplay=1";
@@ -222,7 +198,7 @@
   				return regex.test( $email );
   			};
 
-			$('.ss-subscribe-action').click(function(e) {
+			$('.ss-subscribe-action').on('click', function(e) {
 				e.preventDefault();
 
 				var $this  			= $(this);
@@ -278,4 +254,4 @@
 	SocialSnapPage.init();
 	window.socialsnappage = SocialSnapPage;
 
-})(jQuery);
+})(socialsnapDom);

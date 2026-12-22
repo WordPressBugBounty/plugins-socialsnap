@@ -712,39 +712,50 @@ textarea.code-style {
 .ss-color-picker {
 	position: relative;
 
-	.ss-color-picker-element {
-		cursor: pointer;
-	}
-
+	// The browser's own color picker opens from the swatch.
 	.ss-color-value {
 		position: absolute;
 		right: -1px;
 		top: 0;
-		bottom: 0;
-		width: 38px;
-		height: 34px;
-		border-top-right-radius: $border_radius;
-		border-bottom-right-radius: $border_radius;
+		width: 42px;
+		height: 38px;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
 		border: 2px solid $tertiary_color_darker;
-		z-index: 1;
+		border-radius: 0 $border_radius $border_radius 0;
+		background: none;
 		cursor: pointer;
-	}
+		appearance: none;
 
-	.iris-border {
-		position: absolute;
-		z-index: 9991;
-		border: 0;
-		border-radius: $border_radius;
-		margin-top: 10px;
-		margin-bottom: 20px;
-		background-color: $tertiary_color_darker;
+		&::-webkit-color-swatch-wrapper {
+			padding: 0;
+		}
 
-		a {
-			transition: none !important;
+		&::-webkit-color-swatch {
+			border: 0;
+			border-radius: 0;
+		}
+
+		&::-moz-color-swatch {
+			border: 0;
+			border-radius: 0;
+		}
+
+		&:focus-visible {
+			outline: 2px solid $primary_color;
+			outline-offset: 1px;
 		}
 	}
+}
 
 
+/*****************************************/
+/* Sorting
+/*****************************************/
+
+.ss-dragged {
+	opacity: 0.4;
 }
 
 

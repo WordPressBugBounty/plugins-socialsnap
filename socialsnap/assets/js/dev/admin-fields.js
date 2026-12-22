@@ -10,14 +10,7 @@
 		 * @since 1.0.0
 		 */
 		init: function () {
-			// Document ready
-			$(document).ready(SocialSnapFields.ready);
-
-			// Window load
-			$(window).on('load', SocialSnapFields.load);
-
-			// Window resize
-			$(window).ss_smartresize(SocialSnapFields.resize);
+			$(SocialSnapFields.ready);
 		},
 
 		//--------------------------------------------------------------------//
@@ -37,20 +30,6 @@
 			SocialSnapFields.binds();
 		},
 
-		/**
-		 * Window load.
-		 *
-		 * @since 1.0.0
-		 */
-		load: function () {},
-
-		/**
-		 * Window resize.
-		 *
-		 * @since 1.0.0
-		 */
-		resize: function () {},
-
 		//--------------------------------------------------------------------//
 		// Functions
 		//--------------------------------------------------------------------//
@@ -61,53 +40,47 @@
 		 * @since 1.0.0
 		 */
 		colorPicker: function () {
-			if (!$('.ss-color-picker-element').length) {
-				return;
-			}
+			// #abc and abcdef become #aabbcc and #abcdef. Anything else is not a color.
+			var toHex = function (text) {
+				var hex = text.trim().replace(/^#/, '').toLowerCase();
 
-			$('.ss-color-picker-element').iris({
-				width: 310,
-				hide: true,
-				palettes: true,
-				mode: 'hsl',
-				change: function (e, ui) {
-					$(e.target)
-						.siblings('.ss-color-value')
-						.css('background-color', ui.color.toString());
-					$(e.target)
-						.siblings('input[type=hidden]')
-						.val(ui.color.toString())
-						.trigger('change');
-				},
-			});
-
-			$('.ss-color-picker').on('click', function (e) {
-				e.preventDefault();
-				var $this = $(this);
-
-				if (!$this.hasClass('ss-opened')) {
-					$this
-						.addClass('ss-opened')
-						.find('.ss-color-picker-element')
-						.iris('show');
-					$('#ss-settings-wrapper').on(
-						'click',
-						SocialSnapFields.closeColorPicker
-					);
+				if (/^[0-9a-f]{3}$/.test(hex)) {
+					hex = hex.replace(/./g, '$&$&');
 				}
-			});
-		},
+				return /^[0-9a-f]{6}$/.test(hex) ? '#' + hex : '';
+			};
 
-		closeColorPicker: function (e) {
-			// Close color picker if not clicked on color picker element or any of its child elements
-			if (!$('.ss-color-picker').find('.' + e.target.classList[0]).length) {
-				$('.ss-color-picker-element').iris('hide');
-				$('#ss-settings-wrapper').off(
-					'click',
-					SocialSnapFields.closeColorPicker
-				);
-				$('.ss-color-picker').removeClass('ss-opened');
-			}
+			$('.ss-color-picker').each(function () {
+				var $text = $(this).find('.ss-color-picker-element');
+				var $swatch = $(this).find('.ss-color-value');
+				var $value = $(this).find('input[type=hidden]');
+
+				var set = function (color) {
+					$swatch.val(color);
+					$value.val(color).trigger('change');
+				};
+
+				$swatch.val(toHex($value.val()) || '#ffffff');
+
+				$swatch.on('input', function (e) {
+					e.stopPropagation();
+					$text.val(this.value);
+					set(this.value);
+				});
+
+				$text.on('input', function () {
+					var color = toHex(this.value);
+
+					if (color) {
+						set(color);
+					}
+				});
+
+				// Show the color that is saved, not what was typed.
+				$text.on('change', function () {
+					this.value = $value.val();
+				});
+			});
 		},
 
 		/**
@@ -162,58 +135,34 @@
 			);
 
 			// Enable sortable
-			$('.ss-follow-networks').sortable({
-				containment: '#ss-left-panel',
-				delay: 150,
-				start: function (event, ui) {
-					$(this).data('start-position', ui.item.index());
-				},
-				update: function (event, ui) {
-					var origPos = $(this).data('start-position');
+			$('.ss-follow-networks').sortable(function (from, to) {
+				// The popup and the preview show the networks in the same order.
+				$(
+					'#ss-sf-networks-popup .ss-popup-content, #ss-right-panel .ss-follow-preview-shortcode .ss-follow-wrapper'
+				).each(function () {
+					var items = $(this)
+						.children()
+						.filter(function (el) {
+							return el.matches('div');
+						});
 
-					$('#ss-sf-networks-popup .ss-popup-content').each(function (i, e) {
-						if (origPos > ui.item.index()) {
-							$(this)
-								.children('div:eq(' + origPos + ')')
-								.insertBefore(
-									$(this).children('div:eq(' + ui.item.index() + ')')
-								);
-						} else {
-							$(this)
-								.children('div:eq(' + origPos + ')')
-								.insertAfter(
-									$(this).children('div:eq(' + ui.item.index() + ')')
-								);
-						}
+					if (items[from] && items[to]) {
+						items[to][from > to ? 'before' : 'after'](items[from]);
+					}
+				});
+
+				var order = $(this)
+					.find('.ss-follow-network')
+					.map(function (el) {
+						return el.dataset.id;
 					});
 
-					$(
-						'#ss-right-panel .ss-follow-preview-shortcode .ss-follow-wrapper'
-					).each(function (i, e) {
-						if (origPos > ui.item.index()) {
-							$(this)
-								.children('div:eq(' + origPos + ')')
-								.insertBefore(
-									$(this).children('div:eq(' + ui.item.index() + ')')
-								);
-						} else {
-							$(this)
-								.children('div:eq(' + origPos + ')')
-								.insertAfter(
-									$(this).children('div:eq(' + ui.item.index() + ')')
-								);
-						}
-					});
-
-					var order = $(this).sortable('toArray', { attribute: 'data-id' });
-
-					// Update the hidden input field with new order
-					$(this)
-						.parent()
-						.find('.ss-social-follow-order')
-						.val(order.join(';'))
-						.trigger('change');
-				},
+				// Update the hidden input field with new order
+				$(this)
+					.parent()
+					.find('.ss-social-follow-order')
+					.val(order.join(';'))
+					.trigger('change');
 			});
 		},
 
@@ -240,15 +189,12 @@
 			};
 
 			// Enable sortable
-			$('.ss-share-networks').sortable({
-				containment: '#ss-left-panel',
-				update: function (event, ui) {
-					// Update the hidden input field with new order
-					$(this)
-						.find('.ss-social-share-order')
-						.val(update_order_string($(this)))
-						.trigger('change');
-				},
+			$('.ss-share-networks').sortable(function () {
+				// Update the hidden input field with new order
+				$(this)
+					.find('.ss-social-share-order')
+					.val(update_order_string($(this)))
+					.trigger('change');
 			});
 
 			// Remove social share network
@@ -263,7 +209,7 @@
 
 				// Remove the selected class of the removed network from popup
 				$('#ss-ss-networks-popup')
-					.find('[data-id=' + id + ']')
+					.find('[data-id="' + id + '"]')
 					.removeClass('selected');
 
 				// Update the hidden input field with new order
@@ -279,7 +225,7 @@
 				var $this = $(this);
 
 				// Select and focus the input field
-				$this.parent().parent().find('input').focus().select();
+				$this.parent().parent().find('input').trigger('focus').trigger('select');
 			});
 
 			// Add networks click
@@ -313,9 +259,9 @@
 					$('.ss-share-networks')
 						.find('.ss-ss-network')
 						.each(function () {
-							id = $(this).data('id');
+							var id = $(this).data('id');
 							$('#ss-ss-networks-popup')
-								.find('[data-id=' + id + ']')
+								.find('[data-id="' + id + '"]')
 								.addClass('selected');
 						});
 
@@ -328,7 +274,7 @@
 			);
 
 			// Close networks panel on X click
-			$('.ss-close-modal').click(function (e) {
+			$('.ss-close-modal').on('click', function (e) {
 				e.preventDefault();
 
 				var $this = $(this);
@@ -445,7 +391,7 @@
 				'#ss-import-settings',
 				function (e) {
 					e.preventDefault();
-					$(this).siblings('#ss-upload-import-file').click();
+					$(this).siblings('#ss-upload-import-file').trigger('click');
 				}
 			);
 
@@ -474,17 +420,10 @@
 					data.append('nonce', $('#ss-import-settings').data('nonce'));
 					data.append('file', file);
 
-					$.ajax({
-						type: 'POST',
-						url: socialsnap_admin.ajaxurl,
-						processData: false,
-						contentType: false,
-						cache: false,
-						data: data,
-						success: function (response) {
+					$.post(socialsnap_admin.ajaxurl, data, function (response) {
 							$this.siblings('.ss-file-name').html(response.data.message);
 							$('#ss-import-settings')
-								.removeAttr('disabled', 'disabled')
+								.removeAttr('disabled')
 								.siblings('.spinner')
 								.removeClass('visible');
 							$('#ss-settings-wrapper').removeClass('ss-saving');
@@ -495,7 +434,6 @@
 							}
 
 							$this.val('').trigger('change');
-						},
 					});
 				}
 			);
@@ -625,7 +563,7 @@
 
 							$.post(socialsnap_admin.ajaxurl, data, function (response) {
 								$this
-									.removeAttr('disabled', 'disabled')
+									.removeAttr('disabled')
 									.siblings('.spinner')
 									.removeClass('visible');
 
@@ -777,7 +715,7 @@
 					!$(this).hasClass('ss-follow-username-profile')
 				) {
 					var $this = $(this);
-					$this.select();
+					$this.trigger('select');
 
 					try {
 						// copy text
@@ -798,7 +736,7 @@
 				'change',
 				'#ss_social_follow_connect_networks_facebook_accounts',
 				function (e) {
-					var account_slug = $(this).find(':selected').data('slug');
+					var account_slug = $(this).find('option:checked').data('slug');
 					$('#ss_social_follow_connect_networks_facebook_profile_username').val(
 						account_slug
 					);
@@ -806,10 +744,10 @@
 						'https://facebook.com/' + account_slug + '/'
 					);
 
-					account_slug = $.isNumeric(account_slug) ? $(this).find(':selected').html() : account_slug;
+					account_slug = /^\d+$/.test(account_slug) ? $(this).find('option:checked').text() : account_slug;
 					$(
 						'.ss-follow-network[data-id=facebook] .ss-follow-network-account'
-					).html(account_slug);
+					).text(account_slug);
 				}
 			);
 
@@ -841,6 +779,13 @@
 		 * @since 1.0.0
 		 */
 		dependencyOptions: function () {
+			// The value of a hidden field is also its attribute.
+			var onAttributeChange = function ($el, callback) {
+				$el.each(function () {
+					new MutationObserver(callback).observe(this, { attributes: true });
+				});
+			};
+
 			var Dependency = function (el) {
 				this.el = el;
 			};
@@ -886,16 +831,12 @@
 					this.$mother.on('change', this.resolveDependency.bind(this));
 
 					// For handling programmatic val() updates
-					this.$mother.attrchange({
-						callback: self.resolveDependency.bind(self),
-					});
+					onAttributeChange(this.$mother, this.resolveDependency.bind(this));
 
 					if (this.$grandmother) {
 						this.$grandmother.on('change', this.resolveDependency.bind(this));
 
-						this.$grandmother.attrchange({
-							callback: self.resolveDependency.bind(self),
-						});
+						onAttributeChange(this.$grandmother, this.resolveDependency.bind(this));
 					}
 
 					// Wait a little after load and hide what is not needed
@@ -909,11 +850,11 @@
 					var grandmother_val = this.$grandmother ? this.$grandmother.val() : true;
 
 					// Grandmother support
-					if (this.$grandmother && this.$grandmother.is(':checkbox')) {
+					if (this.$grandmother && this.$grandmother.is('[type=checkbox]')) {
 						grandmother_val = this.$grandmother.is(':checked');
 					}
 
-					if (this.$mother.is(':checkbox')) {
+					if (this.$mother.is('[type=checkbox]')) {
 						val = this.$mother.is(':checked');
 					}
 
@@ -937,11 +878,11 @@
 					var grandmother_val = this.$grandmother ? this.$grandmother.val() : true;
 
 					// Grandmother support
-					if (this.$grandmother && this.$grandmother.is(':checkbox')) {
+					if (this.$grandmother && this.$grandmother.is('[type=checkbox]')) {
 						grandmother_val = this.$grandmother.is(':checked');
 					}
 
-					if (this.$mother.is(':checkbox')) {
+					if (this.$mother.is('[type=checkbox]')) {
 						val = this.$mother.is(':checked');
 					}
 
@@ -992,4 +933,4 @@
 
 	SocialSnapFields.init();
 	window.socialsnapfields = SocialSnapFields;
-})(jQuery);
+})(socialsnapDom);

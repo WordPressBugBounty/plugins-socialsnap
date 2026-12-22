@@ -63,7 +63,7 @@ class SocialSnap_Field_social_follow_networks {
 						'username' => '',
 						'url'      => '',
 					),
-					/* translators: %s is network name */
+					/* translators: %1$s is network name */
 					'label'            => sprintf( __( 'Follow us on %1$s', 'socialsnap' ), socialsnap_get_network_name( $id ) ),
 					'manual_followers' => '',
 				);
@@ -72,10 +72,6 @@ class SocialSnap_Field_social_follow_networks {
 
 		unset( $this->value['order'] );
 		$this->value['order'] = implode( ';', array_keys( $this->value ) );
-
-		if ( ! wp_script_is( 'jquery-ui-sortable', 'enqueued' ) ) {
-			wp_enqueue_script( 'jquery-ui-sortable' );
-		}
 
 		add_action( 'socialsnap_live_preview', array( $this, 'add_network_popup' ) );
 	}
@@ -111,7 +107,7 @@ class SocialSnap_Field_social_follow_networks {
 						'profile'             => '',
 						'network_key_index'   => '',
 						'manual_followers'    => '',
-						/* translators: %s is network name */
+						/* translators: %1$s is network name */
 						'label'               => sprintf( __( 'Follow on %1$s', 'socialsnap' ), $network_name ),
 						'authorized'          => false,
 					);
@@ -120,6 +116,7 @@ class SocialSnap_Field_social_follow_networks {
 					$disconnect_url   = add_query_arg(
 						array(
 							'network_disconnect' => $network_id,
+							'ss_state'           => socialsnap_create_connect_nonce( $network_id ),
 							'page'               => 'socialsnap-settings#ss_social_follow_networks_display-ss',
 						),
 						admin_url( 'admin.php' )
@@ -187,7 +184,15 @@ class SocialSnap_Field_social_follow_networks {
 								$url = add_query_arg(
 									array(
 										'network'    => $network_id,
-										'client_url' => rawurlencode( add_query_arg( array( 'page' => 'socialsnap-settings#ss_social_follow_networks_display-ss' ), admin_url( 'admin.php' ) ) ),
+										'client_url' => rawurlencode(
+											add_query_arg(
+												array(
+													'ss_state' => socialsnap_create_connect_nonce( $network_id ),
+													'page'     => 'socialsnap-settings#ss_social_follow_networks_display-ss',
+												),
+												admin_url( 'admin.php' )
+											)
+										),
 									),
 									'https://socialsnap.com/wp-json/api/v1/authorize'
 								);

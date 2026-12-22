@@ -73,12 +73,15 @@ class SocialSnap_Metabox {
 					SOCIALSNAP_VERSION
 				);
 
-				wp_enqueue_media();
+				// The media library is large, and only the Pro version has a field for it.
+				if ( socialsnap()->pro ) {
+					wp_enqueue_media();
+				}
 
 				wp_enqueue_script(
 					'socialsnap-editor-js',
 					SOCIALSNAP_PLUGIN_URL . 'assets/js/admin-editor.js',
-					array( 'jquery' ),
+					array( 'socialsnap-dom' ),
 					SOCIALSNAP_VERSION,
 					true
 				);

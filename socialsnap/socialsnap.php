@@ -2,10 +2,12 @@
 /**
  * Plugin Name: Social Snap Lite
  * Plugin URI:  https://socialsnap.com
- * Description: Social share buttons for Facebook, X (Twitter), LinkedIn and more. Includes Click to Tweet feature.
+ * Description: Social share buttons for Facebook, X, LinkedIn and more. Includes Click to Tweet feature.
  * Author:      Social Snap
  * Author URI:  https://socialsnap.com
- * Version:     1.5
+ * Version:     1.6
+ * Requires at least: 6.0
+ * Requires PHP: 7.4
  * License:     GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: socialsnap
@@ -89,7 +91,7 @@ if ( class_exists( 'SocialSnap' ) ) {
 		 * @since 1.0.0
 		 * @var string
 		 */
-		public $version = '1.5';
+		public $version = '1.6';
 
 		/**
 		 * Paid returns true, free (Lite) returns false.
@@ -237,6 +239,7 @@ if ( class_exists( 'SocialSnap' ) ) {
 			require_once SOCIALSNAP_PLUGIN_DIR . 'includes/follow/class-follow-widget.php';
 			require_once SOCIALSNAP_PLUGIN_DIR . 'includes/class-click-to-tweet.php';
 			require_once SOCIALSNAP_PLUGIN_DIR . 'includes/class-click-to-tweet-widget.php';
+			require_once SOCIALSNAP_PLUGIN_DIR . 'includes/blocks/class-blocks.php';
 
 			// Compatibility (page builders only; legacy plugin importers were
 			// removed in 1.5, see changelog).

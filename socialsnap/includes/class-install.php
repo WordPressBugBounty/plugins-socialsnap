@@ -25,6 +25,9 @@ class SocialSnap_Install {
 		// When activated, trigger install method.
 		register_activation_hook( SOCIALSNAP_PLUGIN_FILE, array( $this, 'install' ) );
 
+		// Updates do not run the activation hook.
+		add_action( 'admin_init', array( $this, 'maybe_upgrade' ) );
+
 		// Watch for new multisite blogs.
 		add_action( 'wpmu_new_blog', array( $this, 'new_multisite_blog' ), 10, 6 );
 	}
@@ -44,7 +47,7 @@ class SocialSnap_Install {
 			if ( function_exists( 'get_sites' ) && class_exists( 'WP_Site_Query' ) ) {
 
 				// WP 4.6+.
-				$sites = get_sites();
+				$sites = get_sites( array( 'number' => 0 ) );
 
 				foreach ( $sites as $site ) {
 
@@ -103,6 +106,27 @@ class SocialSnap_Install {
 			$activated[ $type ] = time();
 			update_option( 'socialsnap_activated', $activated );
 		}
+	}
+
+	/**
+	 * After an update, bring the database table up to date.
+	 *
+	 * @since 1.6
+	 */
+	public function maybe_upgrade() {
+
+		if ( SOCIALSNAP_VERSION === get_option( 'socialsnap_version' ) || ( defined( 'DOING_AJAX' ) && DOING_AJAX ) || ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+
+		// Saved first, so that no other request starts the same change.
+		update_option( 'socialsnap_version', SOCIALSNAP_VERSION );
+
+		$stats = new SocialSnap_Stats();
+		$stats->create_table();
+
+		// Until 1.6 this could hold the plugin's details instead of the update.
+		socialsnap_clear_update_cache();
 	}
 
 	/**

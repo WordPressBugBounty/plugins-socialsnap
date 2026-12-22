@@ -38,10 +38,6 @@ class SocialSnap_Field_social_share_networks {
 		$this->description = isset( $value['desc'] ) ? $value['desc'] : '';
 		$this->dependency  = isset( $value['dependency'] ) ? $value['dependency'] : '';
 
-		if ( ! wp_script_is( 'jquery-ui-sortable', 'enqueued' ) ) {
-			wp_enqueue_script( 'jquery-ui-sortable' );
-		}
-
 		add_action( 'socialsnap_live_preview', array( $this, 'add_network_popup' ) );
 	}
 

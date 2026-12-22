@@ -79,7 +79,7 @@ function socialsnap_update_share_count_click() {
 		'post_id'  => $post_id,
 		'type'     => 'heart' === $network ? 'like' : 'share',
 		'location' => isset( $click_data['location'] ) ? sanitize_text_field( $click_data['location'] ) : '',
-		'url'      => isset( $click_data['url'] ) ? esc_url_raw( $click_data['url'] ) : '',
+		'url'      => isset( $click_data['url'] ) && is_string( $click_data['url'] ) ? esc_url_raw( $click_data['url'] ) : '',
 	);
 
 	// Add to Stats DB. This function will validate and sanitize data.

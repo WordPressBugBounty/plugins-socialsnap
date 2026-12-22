@@ -113,6 +113,10 @@ class SocialSnap_Addons extends SocialSnap_Admin_Page {
 		if ( is_array( $addons ) && ! empty( $addons ) ) {
 			foreach ( $addons as $addon ) {
 
+				if ( ! is_array( $addon ) || ! isset( $addon['version'], $addon['slug'], $addon['package'] ) ) {
+					continue;
+				}
+
 				if ( '' === $addon['version'] ) {
 					$addons_list['coming_soon'][] = $addon;
 				} else {
@@ -273,13 +277,13 @@ class SocialSnap_Addons extends SocialSnap_Admin_Page {
 
 		// If there was an API error, set transient for only 10 minutes.
 		if ( is_wp_error( $addons ) ) {
-			set_site_transient( 'socialsnap_addons', false, 10 * MINUTE_IN_SECONDS );
+			set_site_transient( 'socialsnap_addons', array(), 10 * MINUTE_IN_SECONDS );
 			return false;
 		}
 
 		// If there was an error retrieving the addons, set the error.
 		if ( isset( $addons->error ) ) {
-			set_site_transient( 'socialsnap_addons', false, 10 * MINUTE_IN_SECONDS );
+			set_site_transient( 'socialsnap_addons', array(), 10 * MINUTE_IN_SECONDS );
 			return false;
 		}
 

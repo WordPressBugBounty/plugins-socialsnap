@@ -31,31 +31,9 @@ class SocialSnap_Click_To_Tweet {
 		// Add live preview.
 		add_action( 'socialsnap_live_preview', array( $this, 'preview_settings' ) );
 
-		// Add support for block editor.
-		add_action( 'plugins_loaded', array( $this, 'block_editor_support' ) );
-
 		// Add record to DB on CTT click.
 		add_action( 'wp_ajax_ss_ctt_clicked', array( $this, 'add_to_stats_db' ) );
 		add_action( 'wp_ajax_nopriv_ss_ctt_clicked', array( $this, 'add_to_stats_db' ) );
-	}
-
-	/**
-	 * Register Block for Click to Tweet.
-	 *
-	 * @since 1.0.0
-	 */
-	public function block_editor_support() {
-
-		if ( ! function_exists( 'register_block_type' ) ) {
-			return;
-		}
-
-		register_block_type(
-			'socialsnap/click-to-tweet',
-			array(
-				'render_callback' => array( $this, 'block_editor_click_to_tweet' ),
-			)
-		);
 	}
 
 	/**
@@ -66,35 +44,39 @@ class SocialSnap_Click_To_Tweet {
 	 */
 	public function block_editor_click_to_tweet( $attributes ) {
 
-		ob_start();
+		// Nothing written yet.
+		if ( empty( $attributes['content'] ) && empty( $attributes['tweet'] ) ) {
+			return '';
+		}
 
-		$shortcode = '[ss_click_to_tweet';
+		// Call the shortcode directly: attributes put into a shortcode string
+		// could close it and start another one.
+		$atts = array();
 
 		if ( isset( $attributes['content'] ) && '' !== $attributes['content'] ) {
-			$shortcode .= ' content="' . wp_kses_post( htmlentities( $attributes['content'], ENT_QUOTES ) ) . '"';
+			$atts['content'] = wp_kses_post( htmlentities( $attributes['content'], ENT_QUOTES ) );
 		}
 
 		if ( isset( $attributes['tweet'] ) && '' !== $attributes['tweet'] ) {
-			$shortcode .= ' tweet="' . wp_kses_post( htmlentities( $attributes['tweet'] ), ENT_QUOTES ) . '"';
+			$atts['tweet'] = wp_kses_post( htmlentities( $attributes['tweet'], ENT_QUOTES ) );
 		}
 
-		if ( isset( $attributes['style'] ) ) {
-			$shortcode .= ' style="' . sanitize_text_field( $attributes['style'] ) . '"';
+		if ( ! empty( $attributes['label'] ) ) {
+			$atts['label'] = sanitize_text_field( $attributes['label'] );
 		}
 
-		if ( isset( $attributes['link'] ) ) {
-			$shortcode .= ' link="' . sanitize_text_field( $attributes['link'] ) . '"';
+		if ( isset( $attributes['design'] ) ) {
+			$atts['style'] = sanitize_text_field( $attributes['design'] );
 		}
 
-		if ( isset( $attributes['via'] ) ) {
-			$shortcode .= ' via="' . sanitize_text_field( $attributes['via'] ) . '"';
+		// "default" means the settings decide, so the shortcode doesn't get these.
+		foreach ( array( 'link', 'via' ) as $name ) {
+			if ( isset( $attributes[ $name ] ) && 'default' !== $attributes[ $name ] ) {
+				$atts[ $name ] = sanitize_text_field( $attributes[ $name ] );
+			}
 		}
 
-		$shortcode .= ']';
-
-		echo do_shortcode( $shortcode );
-
-		return ob_get_clean();
+		return SocialSnap_Blocks::wrap( $this->register_shortcodes( $atts ) );
 	}
 
 	/**
@@ -114,6 +96,7 @@ class SocialSnap_Click_To_Tweet {
 			'via'            => '',
 			'related'        => '',
 			'hide_on_mobile' => '',
+			'label'          => __( 'Click to Tweet', 'socialsnap' ),
 		);
 
 		// Apply settings from settings panel.
@@ -168,7 +151,7 @@ class SocialSnap_Click_To_Tweet {
 			<a href="<?php echo esc_url( $tweet_url ); ?>" class="ss-ctt-tweet" data-title="<?php esc_html_e( 'Click to Tweet', 'socialsnap' ); ?>" rel="nofollow noopener" target="_blank"><?php echo wp_kses( html_entity_decode( $ctt['content'] ), socialsnap_get_allowed_html_tags( 'post' ) ); ?></a>
 
 			<a href="<?php echo esc_url( $tweet_url ); ?>" class="ss-ctt-link" data-title="<?php esc_html_e( 'Click to Tweet', 'socialsnap' ); ?>" rel="nofollow noopener" target="_blank">
-				<span><?php esc_html_e( 'Click to Tweet', 'socialsnap' ); ?></span>
+				<span><?php echo esc_html( $ctt['label'] ); ?></span>
 				<?php echo socialsnap()->icons->get_svg( 'twitter' ); // phpcs:ignore ?>
 			</a>
 
@@ -264,8 +247,28 @@ class SocialSnap_Click_To_Tweet {
 			'network'  => 'ctt',
 			'post_id'  => $post_id,
 			'location' => isset( $click_data['location'] ) ? sanitize_text_field( $click_data['location'] ) : '',
-			'url'      => isset( $click_data['url'] ) ? esc_url_raw( $click_data['url'] ) : '',
+			'url'      => isset( $click_data['url'] ) && is_string( $click_data['url'] ) ? esc_url_raw( $click_data['url'] ) : '',
 		);
+
+		// The URL comes from the browser and is part of what makes a click unique,
+		// so limit how many different ones a visitor can store for a post.
+		if ( ! socialsnap_settings( 'ss_remove_user_data' ) ) {
+
+			$stored = socialsnap()->stats->get_stats(
+				array(
+					'type'       => 'ctt',
+					'network'    => 'ctt',
+					'post_id'    => $post_id,
+					'ip_address' => socialsnap_get_ip(),
+					'number'     => 50,
+					'orderby'    => 'id',
+				)
+			);
+
+			if ( count( (array) $stored ) >= 50 ) {
+				wp_send_json_error();
+			}
+		}
 
 		// Add to Stats DB. This function will validate and sanitize data.
 		$ctt_count = socialsnap_add_to_stats_db( $click_data );
@@ -296,4 +299,21 @@ class SocialSnap_Click_To_Tweet {
 		<?php
 	}
 }
-new SocialSnap_Click_To_Tweet();
+/**
+ * Returns the one SocialSnap_Click_To_Tweet instance.
+ *
+ * @since  1.6
+ * @return SocialSnap_Click_To_Tweet
+ */
+function socialsnap_click_to_tweet() {
+
+	static $instance = null;
+
+	if ( null === $instance ) {
+		$instance = new SocialSnap_Click_To_Tweet();
+	}
+
+	return $instance;
+}
+
+socialsnap_click_to_tweet();

@@ -70,7 +70,7 @@ class SocialSnap_Admin_Page {
 		wp_enqueue_script(
 			'socialsnap-page-js',
 			SOCIALSNAP_PLUGIN_URL . 'assets/js/admin-page.js',
-			array( 'jquery' ),
+			array( 'socialsnap-dom' ),
 			SOCIALSNAP_VERSION,
 			true
 		);

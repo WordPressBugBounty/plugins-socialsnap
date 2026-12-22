@@ -45,11 +45,51 @@ function update_socialsnap_settings( $key, $value, $option = SOCIALSNAP_SETTINGS
 }
 
 /**
- * Enqueue frontend assets
+ * Create the token that ties connecting or disconnecting a network to the
+ * logged in user. It travels to socialsnap.com and back in the return URL.
+ *
+ * @since 1.6
+ * @param string $network Network ID.
+ * @return string
+ */
+function socialsnap_create_connect_nonce( $network ) {
+	return wp_create_nonce( 'socialsnap_connect_' . $network );
+}
+
+/**
+ * Verify the token created by socialsnap_create_connect_nonce().
+ *
+ * @since 1.6
+ * @param string $network Network ID.
+ * @return bool
+ */
+function socialsnap_verify_connect_nonce( $network ) {
+
+	if ( ! isset( $_GET['ss_state'] ) || ! is_string( $_GET['ss_state'] ) ) {
+		return false;
+	}
+
+	return (bool) wp_verify_nonce( sanitize_key( $_GET['ss_state'] ), 'socialsnap_connect_' . $network );
+}
+
+/**
+ * Register the script that our admin scripts share.
+ *
+ * @since 1.6
+ */
+function socialsnap_register_admin_script() {
+	wp_register_script( 'socialsnap-dom', SOCIALSNAP_PLUGIN_URL . 'assets/js/dom.js', array(), SOCIALSNAP_VERSION, true );
+}
+add_action( 'init', 'socialsnap_register_admin_script' );
+
+/**
+ * Enqueue frontend assets. Called where something of ours is shown, so other pages load nothing.
  *
  * @since 1.0.0
+ * @since 1.6 The $with_script parameter.
+ * @param bool $with_script Whether the script is needed too, and not only the style.
  */
-function socialsnap_enqueue_assets() {
+function socialsnap_enqueue_assets( $with_script = true ) {
 
 	// Don't enqueue on AMP pages.
 	if ( socialsnap_is_amp_page() ) {
@@ -64,13 +104,13 @@ function socialsnap_enqueue_assets() {
 		SOCIALSNAP_VERSION
 	);
 
-	if ( ! is_admin() ) {
+	if ( $with_script && ! is_admin() ) {
 
 		// Enqueue frontend scripts
 		wp_register_script(
 			'socialsnap-js',
 			SOCIALSNAP_PLUGIN_URL . 'assets/js/socialsnap.js',
-			array( 'jquery' ),
+			array(),
 			SOCIALSNAP_VERSION,
 			true
 		);
@@ -88,11 +128,13 @@ function socialsnap_enqueue_assets() {
 
 		$strings = apply_filters( 'socialsnap_js_localized_strings', $strings );
 
-		wp_localize_script(
-			'socialsnap-js',
-			'socialsnap_script',
-			$strings
-		);
+		// Every set of buttons on the page enqueues the assets. Print the
+		// variables again only when they differ from the last ones.
+		static $localized = null;
+
+		if ( $localized !== $strings && wp_localize_script( 'socialsnap-js', 'socialsnap_script', $strings ) ) {
+			$localized = $strings;
+		}
 	}
 
 }
@@ -465,7 +507,7 @@ function socialsnap_get_social_share_networks() {
 
 	$networks = array(
 		'facebook' => 'Facebook',
-		'twitter'  => 'X (Twitter)',
+		'twitter'  => 'X',
 		'linkedin' => 'LinkedIn',
 		'mix'      => 'Mix',
 		'envelope' => 'Email',
@@ -486,7 +528,7 @@ function socialsnap_get_social_follow_networks() {
 
 	$networks = array(
 		'facebook'  => 'Facebook',
-		'twitter'   => 'X (Twitter)',
+		'twitter'   => 'X',
 		'pinterest' => 'Pinterest',
 		'instagram' => 'Instagram',
 		'tumblr'    => 'Tumblr',
@@ -656,6 +698,11 @@ function socialsnap_verify_social_share_networks( $networks ) {
 			}
 		}
 
+		// Sites that saved the old default label show the new one.
+		if ( isset( $networks['twitter']['text'] ) && 'X (Twitter)' === $networks['twitter']['text'] ) {
+			$networks['twitter']['text'] = 'X';
+		}
+
 		$networks['order'] = implode( ';', array_keys( $networks ) );
 	}
 
@@ -681,6 +728,11 @@ function socialsnap_verify_social_follow_networks( $networks ) {
 			if ( ! in_array( $id, $allowed_networks, true ) ) {
 				unset( $networks[ $id ] );
 			}
+		}
+
+		// Sites that saved the old default label show the new one.
+		if ( isset( $networks['twitter']['label'] ) && in_array( $networks['twitter']['label'], array( 'Follow us on Twitter', 'Follow us on X (Twitter)' ), true ) ) {
+			$networks['twitter']['label'] = 'Follow us on X';
 		}
 
 		$networks['order'] = implode( ';', array_keys( $networks ) );
@@ -994,7 +1046,15 @@ function socialsnap_add_to_stats_db( $data ) {
 	} else {
 
 		// Only check if we have a record if we have IP set.
-		$results = socialsnap()->stats->get_stats( $stats );
+		$results = socialsnap()->stats->get_stats(
+			array_merge(
+				$stats,
+				array(
+					'number'  => 1,
+					'orderby' => 'id',
+				)
+			)
+		);
 
 		// If this row already exists, do nothing.
 		if ( $results ) {
@@ -1234,19 +1294,30 @@ function socialsnap_perform_remote_request( $action, $body = array(), $headers =
 	);
 
 	// Perform the query and retrieve the response.
-	$response      = wp_safe_remote_post( $remote_url, $post );
+	$response = wp_safe_remote_post( $remote_url, $post );
+
+	if ( is_wp_error( $response ) ) {
+		return $response;
+	}
+
 	$response_code = wp_remote_retrieve_response_code( $response );
 	$response_body = wp_remote_retrieve_body( $response );
 
 	// Bail out early if there are any errors.
 	if ( 200 !== $response_code ) {
 		return new WP_Error( $response_code, json_decode( $response_body ) );
-	} elseif ( is_wp_error( $response_body ) ) {
-		return $response_body;
+	}
+
+	$response_body = json_decode( $response_body );
+
+	// A maintenance or firewall page can answer with 200 too. Callers must not
+	// mistake it for a reply about the license or the update.
+	if ( ! is_object( $response_body ) && ! is_array( $response_body ) ) {
+		return new WP_Error( 'invalid_response', __( 'Something went wrong. Please try again later.', 'socialsnap' ) );
 	}
 
 	// Return the json decoded content.
-	return json_decode( $response_body );
+	return $response_body;
 }
 
 /**
@@ -1294,29 +1365,39 @@ if ( ! function_exists( 'socialsnap_print_notice' ) ) {
 		</div>
 
 		<script type="text/javascript">
-			jQuery( document ).ready( function ( $ ) {
+			( function () {
+				var notice = document.getElementById( <?php echo wp_json_encode( $args['message_id'] ); ?> );
 
-				var msgid = "<?php echo esc_html( $args['message_id'] ); ?>";
+				notice.addEventListener( 'click', function ( event ) {
 
-				$( '#' + msgid ).on( 'click', '.notice-dismiss, .socialsnap-notice-dismiss-button', function ( event ) {
+					var button = event.target.closest( '.notice-dismiss, .socialsnap-notice-dismiss-button' );
 
-					var expires = "<?php echo esc_html( $args['expires'] ); ?>";
-					var nonce = "<?php echo esc_html( wp_create_nonce( 'socialsnap_dismiss_notice' ) ); ?>";
+					if ( ! button ) {
+						return;
+					}
 
-					$.post( ajaxurl, {
-						action: 		'socialsnap_dismiss_notice',
-						msgid: 			msgid,
-						expires: 		expires,
-						_ajax_nonce: 	nonce,
+					fetch( ajaxurl, {
+						method: 'POST',
+						credentials: 'same-origin',
+						keepalive: true,
+						body: new URLSearchParams( {
+							action: 'socialsnap_dismiss_notice',
+							msgid: notice.id,
+							expires: <?php echo wp_json_encode( (string) $args['expires'] ); ?>,
+							_ajax_nonce: <?php echo wp_json_encode( wp_create_nonce( 'socialsnap_dismiss_notice' ) ); ?>,
+						} ),
 					} );
 
+					// WordPress hides the notice itself for its own button.
+					if ( ! button.matches( '.notice-dismiss' ) ) {
+						notice.style.opacity = 0;
+						notice.style.overflow = 'hidden';
+						notice.animate( { height: [ notice.offsetHeight + 'px', 0 ] }, 150 ).onfinish = function () {
+							notice.remove();
+						};
+					}
 				} );
-
-				$( '#' + msgid ).on( 'click', '.socialsnap-notice-dismiss-button', function ( event ) {
-					$(this).closest( '.socialsnap-notice' ).css( 'opacity', 0 ).slideUp(150);
-				} );
-
-			} );
+			}() );
 		</script>
 		<?php
 	}
@@ -1470,7 +1551,7 @@ function socialsnap_get_attachment_id_by_url( $url ) {
 
 	$cache_key = 'socialsnap_attachment_id_' . md5( $url );
 
-	$post_id = get_site_transient( $cache_key, 'socialsnap_attachment_id_by_url' );
+	$post_id = get_site_transient( $cache_key );
 
 	if ( false === $post_id ) {
 
@@ -1491,7 +1572,7 @@ function socialsnap_get_attachment_id_by_url( $url ) {
 			}
 		}
 
-		set_site_transient( $cache_key, intval( $post_id ), 'socialsnap_attachment_id_by_url', 12 * HOUR_IN_SECONDS );
+		set_site_transient( $cache_key, intval( $post_id ), $post_id ? MONTH_IN_SECONDS : 12 * HOUR_IN_SECONDS );
 	}
 
 	return (int) $post_id;
@@ -1517,4 +1598,37 @@ function socialsnap_strip_tags_by_class( $selectors, $text ) {
 	$regex = '#<(\w+)\s[^>]*(class)\s*=\s*[\'"]\s*(' . $selectors . ')[\s*\'"][^>]*>.*</\\1>#isU';
 
 	return ( preg_replace( $regex, '', $text ) );
+}
+
+/**
+ * Forget the stored update and plugin details, whichever plan is installed.
+ *
+ * @since 1.6
+ * @return void
+ */
+function socialsnap_clear_update_cache() {
+	foreach ( array( 'plus', 'pro', 'agency' ) as $plan ) {
+		delete_site_transient( 'socialsnap_plugin_update_socialsnap-' . $plan );
+		delete_site_transient( 'socialsnap_plugin_info_socialsnap-' . $plan );
+	}
+}
+
+/**
+ * Turn block attributes into the values a shortcode would have received.
+ *
+ * @since 1.6
+ * @param array $attributes Block attributes.
+ * @return array
+ */
+function socialsnap_block_shortcode_atts( $attributes ) {
+
+	$atts = array();
+
+	foreach ( $attributes as $key => $value ) {
+		if ( is_scalar( $value ) ) {
+			$atts[ strtolower( $key ) ] = (string) $value;
+		}
+	}
+
+	return $atts;
 }

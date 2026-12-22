@@ -6,7 +6,7 @@
 	position: relative;
 	margin: 20px 0;
 	border: solid 1px rgba(0, 0, 0, 0.1);
-	border-radius: 3px;
+	border-radius: var(--ss-radius);
 	transition: border 0.15s ease;
 	text-align: left;
 
@@ -101,7 +101,7 @@
 		&:after {
 			content: '';
 			position: absolute;
-			border-radius: 3px;
+			border-radius: var(--ss-radius);
 			top: 0;
 			left: 0;
 			right: 0;
@@ -133,7 +133,7 @@
 		&:after {
 			content: '';
 			position: absolute;
-			border-radius: 3px;
+			border-radius: var(--ss-radius);
 			top: 0;
 			left: 0;
 			right: 0;
@@ -176,7 +176,7 @@
 		&:after {
 			content: '';
 			position: absolute;
-			border-radius: 3px;
+			border-radius: var(--ss-radius);
 			top: 0;
 			left: 0;
 			right: 0;
@@ -200,7 +200,7 @@
 
 	// Style 5
 	&.ss-ctt-style-5 {
-		background-color: #3a424a;
+		background-color: var(--ss-dark-color);
 		transition: background-color 0.25s ease, box-shadow 0.25s ease;
 		border-radius: 6px;
 		overflow: hidden;
@@ -223,7 +223,7 @@
 			top: 30px;
 			bottom: 45px;
 			border-radius: 12px;
-			background-color: $primary_color;
+			background-color: var(--ss-brand-color);
 		}
 
 		&:before {
@@ -247,7 +247,7 @@
 		}
 
 		&:hover {
-			background-color: darken(#3a424a, 5);
+			background-color: #2f353c;
 			box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
 
 			&:before {
@@ -272,12 +272,11 @@
 
 		.ss-ctt-tweet {
 			padding-left: 25px;
-			color: inherit;
 		}
 
 		.ss-ctt-link,
 		.ss-ctt-tweet {
-			color: $tertiary_color;
+			color: var(--ss-dark-color);
 			transition: color 0.15s ease, opacity 0.15s ease;
 		}
 
@@ -301,22 +300,22 @@
 
 			svg {
 				height: 18px;
-				fill: $tertiary_color;
+				fill: var(--ss-dark-color);
 			}
 		}
 
 		&:hover {
 			.ss-ctt-tweet,
 			.ss-ctt-link {
-				color: #1da1f2 !important;
+				color: var(--ss-ctt-hover-color) !important;
 			}
 
 			.ss-ctt-link svg {
-				fill: #1da1f2;
+				fill: var(--ss-ctt-hover-color);
 			}
 
 			&:after {
-				background-color: #1da1f2;
+				background-color: var(--ss-ctt-hover-color);
 			}
 		}
 	}

@@ -87,11 +87,14 @@ class SocialSnap_Settings extends SocialSnap_Admin_Page {
 	 */
 	public function init() {
 
-		// Initialize settings
-		$this->initialize_settings();
-
 		// Check what page we are on.
 		$page = isset( $_GET['page'] ) ? $_GET['page'] : '';
+
+		// Initialize settings. The list of all fields is needed on the settings
+		// page, or to store the default values.
+		if ( 'socialsnap-settings' === $page || ! is_array( get_option( SOCIALSNAP_SETTINGS ) ) ) {
+			$this->initialize_settings();
+		}
 
 		// Only load if we are actually on the settings page.
 		if ( 'socialsnap-settings' === $page ) {
@@ -338,6 +341,23 @@ class SocialSnap_Settings extends SocialSnap_Admin_Page {
 		$import_data = json_decode( file_get_contents( $_FILES['file']['tmp_name'] ), true );
 
 		if ( ! empty( $import_data ) && is_array( $import_data ) ) {
+
+			// Same rules as for settings saved from the settings page.
+			array_walk_recursive(
+				$import_data,
+				function( &$value ) {
+					if ( is_string( $value ) ) {
+						$value = sanitize_text_field( html_entity_decode( $value ) );
+					}
+				}
+			);
+
+			foreach ( array( 'ss_social_share_networks', 'ss_social_follow_connect_networks' ) as $list ) {
+				if ( isset( $import_data[ $list ] ) && ! is_array( $import_data[ $list ] ) ) {
+					unset( $import_data[ $list ] );
+				}
+			}
+
 			if ( update_option( SOCIALSNAP_SETTINGS, $import_data ) ) {
 				wp_send_json_success(
 					array(
@@ -422,7 +442,7 @@ class SocialSnap_Settings extends SocialSnap_Admin_Page {
 		wp_enqueue_script(
 			'socialsnap-settings-js',
 			SOCIALSNAP_PLUGIN_URL . 'assets/js/admin-settings.js',
-			array( 'jquery' ),
+			array( 'socialsnap-dom' ),
 			SOCIALSNAP_VERSION,
 			true
 		);

@@ -135,7 +135,7 @@ class SocialSnap_CTT_Widget extends WP_Widget {
 				<?php echo esc_html_x( 'Tweet Content:', 'Widget', 'socialsnap' ); ?>
 			</label>
 
-			<textarea id="<?php echo esc_attr( $this->get_field_id( 'tweet' ) ); ?>" rows="4" name="<?php echo esc_attr( $this->get_field_name( 'tweet' ) ); ?>" class="widefat" ><?php echo esc_attr( $instance['tweet'] ); ?></textarea><small><?php esc_html_e( 'Content that will be posted on Twitter. If empty, Quote Content will be used.', 'socialsnap' ); ?></small>
+			<textarea id="<?php echo esc_attr( $this->get_field_id( 'tweet' ) ); ?>" rows="4" name="<?php echo esc_attr( $this->get_field_name( 'tweet' ) ); ?>" class="widefat" ><?php echo esc_attr( $instance['tweet'] ); ?></textarea><small><?php esc_html_e( 'Content that will be posted on X. If empty, Quote Content will be used.', 'socialsnap' ); ?></small>
 		</p>
 
 		<p>

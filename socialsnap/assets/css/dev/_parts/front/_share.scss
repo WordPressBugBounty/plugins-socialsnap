@@ -2,16 +2,15 @@
 /* Variables
 /*****************************************/
 
-$bar_spacing: 6px;
-$rounded_icons: 3px;
-$circle_icons: 52px;
+$bar_spacing: var(--ss-gap);
+$rounded_icons: var(--ss-radius);
+$circle_icons: var(--ss-radius-circle);
 
-$regular_icons: 52px;
-$small_icons: 42px;
-$large_icons: 62px;
+$regular_icons: var(--ss-share-size);
+$small_icons: var(--ss-share-size-small);
+$large_icons: var(--ss-share-size-large);
 
-$font_family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans,
-	Ubuntu, Cantarell, Arial, "Helvetica Neue", sans-serif;
+$font_family: var(--ss-font-family);
 
 /******************** PRO ONLY ******************** */
 /******************************************************** */
@@ -98,12 +97,12 @@ body.admin-bar {
 	}
 	
 	&.ss-with-spacing {
+		padding-left: $bar_spacing;
+		padding-right: $bar_spacing;
+
 		.ss-social-icons-container > li {
 			padding: calc($bar_spacing/2) 0;
 		}
-		
-		padding-left: $bar_spacing;
-		padding-right: $bar_spacing;
 	}
 
 	.ss-hide-floating-bar {
@@ -237,7 +236,7 @@ body.admin-bar {
 
 	.ss-inline-counter svg {
 		height: 24px;
-		fill: $tertiary_color;
+		fill: var(--ss-dark-color);
 		margin-right: 8px;
 		flex-shrink: 0;
 	}
@@ -250,6 +249,8 @@ body.admin-bar {
 
 	.ss-social-icons-container {
 		display: inline-flex;
+		flex-wrap: wrap;
+		justify-content: inherit;
 		padding: 0 !important;
 
 		& > li {
@@ -601,8 +602,8 @@ body.admin-bar {
 		.ss-copy-action-field:focus,
 		.ss-copy-action-field:hover {
 			border: $border_standard;
-			border-radius: $border_radius;
-			color: #323b43;
+			border-radius: var(--ss-radius-small);
+			color: var(--ss-text-color);
 			font-family: inherit;
 			font-size: 16px;
 			box-sizing: border-box;
@@ -613,7 +614,7 @@ body.admin-bar {
 			text-shadow: none;
 			box-shadow: none;
 			outline: none;
-			background-color: #fff;
+			background-color: var(--ss-popup-background);
 			line-height: 1;
 			margin: 0;
 		}
@@ -626,7 +627,7 @@ body.admin-bar {
 			position: absolute;
 			right: 6px;
 			top: 5px;
-			background-color: $primary_color;
+			background-color: var(--ss-brand-color);
 			color: #fff;
 			padding: 0;
 			line-height: 38px;
@@ -634,10 +635,10 @@ body.admin-bar {
 			width: 105px;
 			font-size: 16px;
 			z-index: 9;
-			border-radius: $border-radius;
+			border-radius: var(--ss-radius-small);
 
 			&:hover {
-				background-color: $primary_color_hover;
+				background-color: var(--ss-brand-color-light);
 			}
 
 			&.ss-visible-tooltip .ss-share-network-tooltip {
@@ -671,8 +672,8 @@ body.admin-bar {
 			align-items: center;
 			font-size: 16px;
 			font-weight: 300;
-			color: #323b43;
-			background-color: #fff;
+			color: var(--ss-text-color);
+			background-color: var(--ss-popup-background);
 			line-height: 58px;
 			height: 58px;
 			padding: 0 0 0 24px;
@@ -698,7 +699,7 @@ body.admin-bar {
 
 			&:hover {
 				background-color: rgba(0, 0, 0, 0.05);
-				color: #323b43;
+				color: var(--ss-text-color);
 			}
 		}
 
@@ -709,7 +710,7 @@ body.admin-bar {
 			right: 0;
 			bottom: 0;
 			max-height: 70vh;
-			background-color: #fff;
+			background-color: var(--ss-popup-background);
 			border-top: 1px solid rgba(0, 0, 0, 0.1);
 			overflow-y: scroll;
 			padding: 24px 24px 20px;
@@ -729,7 +730,7 @@ body.admin-bar {
 			gap: 4px;
 
 			a {
-				color: $primary_color;
+				color: var(--ss-brand-color);
 				display: inline-flex;
 				align-items: center;
 				justify-content: center;
@@ -741,7 +742,7 @@ body.admin-bar {
 				}
 
 				&:hover {
-					color: $primary_color_hover;
+					color: var(--ss-brand-color-light);
 				}
 			}
 		}
@@ -773,7 +774,7 @@ body.admin-bar {
 					align-items: center;
 					flex-direction: row;
 					color: #fff;
-					border-radius: $border_radius;
+					border-radius: var(--ss-radius-small);
 					font-weight: 500;
 					font-size: 13px;
 					vertical-align: middle;
@@ -969,7 +970,7 @@ body.admin-bar {
 	}
 
 	& > span:first-child {
-		color: #323b43;
+		color: var(--ss-text-color);
 		font-weight: 700;
 		font-size: 20px;
 		padding-bottom: 1px;
@@ -1126,7 +1127,7 @@ body.admin-bar {
 .ss-slanted-icons {
 	.ss-social-icons-container > li > a {
 		transform: skew(-20deg);
-		border-radius: $border_radius;
+		border-radius: var(--ss-radius-small);
 		transform-origin: bottom;
 		-webkit-backface-visibility: hidden;
 
@@ -1145,11 +1146,11 @@ body.admin-bar {
 .ss-inline-share-wrapper {
 	&.ss-with-spacing {
 		.ss-social-icons-container > li {
-			margin: 0 6px 6px 0 !important;
+			margin: 0 $bar_spacing $bar_spacing 0 !important;
 		}
 
 		.ss-inline-counter {
-			margin-bottom: 6px;
+			margin-bottom: $bar_spacing;
 		}
 	}
 }
@@ -1312,7 +1313,7 @@ body.admin-bar {
 				}
 
 				&.ss-share-all {
-					color: #323b43 !important;
+					color: var(--ss-text-color) !important;
 				}
 			}
 		}
@@ -1391,13 +1392,13 @@ body.admin-bar {
 	&.ss-small-icons {
 		.ss-social-icons-container > li > a {
 			width: auto;
-			height: 32px;
-			line-height: 32px;
+			height: var(--ss-inline-size-small);
+			line-height: var(--ss-inline-size-small);
 
 			.ss-network-icon {
-				min-width: 32px;
-				width: 32px;
-				height: 32px;
+				min-width: var(--ss-inline-size-small);
+				width: var(--ss-inline-size-small);
+				height: var(--ss-inline-size-small);
 			}
 		}
 	}
@@ -1405,17 +1406,17 @@ body.admin-bar {
 	&.ss-regular-icons {
 		.ss-social-icons-container > li > a {
 			width: auto;
-			height: 38px;
-			line-height: 38px;
+			height: var(--ss-inline-size);
+			line-height: var(--ss-inline-size);
 
 			.ss-network-icon,
 			.ss-network-icon svg {
-				min-width: 38px;
-				width: 38px;
+				min-width: var(--ss-inline-size);
+				width: var(--ss-inline-size);
 			}
 
 			.ss-network-icon {
-				height: 38px;
+				height: var(--ss-inline-size);
 			}
 		}
 	}
@@ -1423,17 +1424,17 @@ body.admin-bar {
 	&.ss-large-icons {
 		.ss-social-icons-container > li > a {
 			width: auto;
-			height: 44px;
-			line-height: 44px;
+			height: var(--ss-inline-size-large);
+			line-height: var(--ss-inline-size-large);
 
 			.ss-network-icon,
 			.ss-network-icon svg {
-				min-width: 44px;
-				width: 44px;
+				min-width: var(--ss-inline-size-large);
+				width: var(--ss-inline-size-large);
 			}
 
 			.ss-network-icon {
-				height: 44px;
+				height: var(--ss-inline-size-large);
 			}
 
 			.ss-network-label {

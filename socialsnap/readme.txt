@@ -1,14 +1,14 @@
 === Social Snap — Social Share Buttons & Click to Tweet ===
 Contributors: socialsnap
 Tags: social share, share buttons, click to tweet, floating share, social media
-Requires at least: 4.6
-Tested up to: 7.1
-Stable tag: 1.5
-Requires PHP: 5.2.4
+Requires at least: 6.0
+Tested up to: 7.2
+Stable tag: 1.6
+Requires PHP: 7.4
 License: GNU General Public License v2.0 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Social sharing plugin with share buttons for Facebook, X (Twitter), LinkedIn and more. Includes Click to Tweet feature.
+Social sharing plugin with share buttons for Facebook, X, LinkedIn and more. Includes Click to Tweet feature.
 
 == Description ==
 
@@ -26,7 +26,7 @@ Social Snap is loading asynchronously and it's using vector icons that won't slo
 Easily add beautiful and highly customizable **social share buttons**. Choose from most popular social networks and actions.
 
 * Facebook Share Buttons
-* X (Twitter) Share Buttons
+* X Share Buttons
 * LinkedIn Share Buttons
 * Mix Share Buttons
 * Email - Makes it easy to share via Gmail, Yahoo or any other email app
@@ -42,7 +42,7 @@ Easily add beautiful and highly customizable **social share buttons**. Choose fr
 Grow your social following with **social follow buttons** and fan counters. Easily allow users to follow your brand across your preferred social media channel.
 
 * Facebook
-* X (Twitter)
+* X
 * Pinterest
 * Tumblr
 * Mix
@@ -81,12 +81,12 @@ We understand all sites have their own style so we made it easy to customize you
 
 = Click to Tweet Boxes =
 
-A simple way to add "Click to Tweet" share boxes across any post, page or sidebar. No need to style it or mess with any code, it just simply works. Let your visitors share your content on X (Twitter) with just one click.
+A simple way to add "Click to Tweet" share boxes across any post, page or sidebar. No need to style it or mess with any code, it just simply works. Let your visitors share your content on X with just one click.
 
 * 6 Beautifully Designed Styles
 * Optionally append page link at the end of the tweet
 * Optionally append via @username at the end of the tweet
-* Add up to two accounts that X (Twitter) will suggest to the user to follow after he's Tweeted
+* Add up to two accounts that X will suggest to the user to follow after he's Tweeted
 
 = Lightweight & Fast Loading =
 
@@ -180,7 +180,7 @@ Absolutely not. Our user-friendly interface and intuitive design make Social Sna
 You can choose from the most popular share buttons, including:
 
 * Facebook Share Buttons
-* X (Twitter) Share Buttons
+* X Share Buttons
 * LinkedIn Share Buttons
 * Email Share
 * Print Button
@@ -192,7 +192,7 @@ Unlock 30+ share buttons, share counters for all networks, URL shortening via Bi
 
 In Lite version share counter is available for Facebook.
 
-Unlock share counters for 30+ networks (including Twitter, LinkedIn) by <a href="https://socialsnap.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion" rel="friend" title="Click here to learn more about Social Snap!">upgrading today</a>.
+Unlock share counters for 30+ networks (including X, LinkedIn) by <a href="https://socialsnap.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion" rel="friend" title="Click here to learn more about Social Snap!">upgrading today</a>.
 
 = What are the PRO features? How can I get them? =
 
@@ -223,7 +223,7 @@ You can get access to additional features, addons and premium support by <a href
 = Which social share buttons are included in Social Snap PRO? =
 
 * Facebook Share
-* X (Twitter) Share
+* X Share
 * LinkedIn Share
 * Pinterest Share
 * Bluesky Share
@@ -265,6 +265,31 @@ Yes, Social Snap has full translation and localization support via the "socialsn
 If Social Snap is not available in your language, yet, you can <a href="https://translate.wordpress.org/projects/wp-plugins/socialsnap">help translate it</a>.
 
 == Changelog ==
+
+= 1.6 =
+- Security: Text saved for Click to Tweet, share and follow blocks can no longer run other shortcodes.
+- Security: Share links placed in post content can no longer run scripts.
+- Security: Text typed or imported in the settings is always shown as plain text.
+- Security: Share totals can be updated for published content only, and requests to the networks are limited.
+- Added: Button and icon colors for the share and follow blocks.
+- Added: Choose and drag the networks of a share or follow block, right in the editor.
+- Added: CSS variables to change the colors, sizes, spacing, corners and font of the buttons.
+- Added: Animations are off for visitors whose device asks for less motion.
+- Fixed: Missing Line and TikTok icons.
+- Fixed: Click to Tweet blocks with quotes or square brackets in the text.
+- Fixed: Deleting the plugin now removes all its data when that option is on.
+- Fixed: The design of Click to Tweet blocks on WordPress 7.2.
+- Fixed: Long rows of share buttons continue on a second line instead of running off the page.
+- Improved: The three blocks are rebuilt for today's editor, with a live preview. Existing blocks look the same.
+- Improved: Social Snap no longer uses jQuery, so its script for visitors is much smaller.
+- Improved: Styles and scripts load only on pages that show something from Social Snap.
+- Improved: Faster statistics, share counts and page loading.
+- Improved: All block texts can be translated.
+- Improved: X (formerly Twitter) is now called X everywhere.
+- Improved: Compatibility with WordPress 7.2.
+- Changed: WordPress 6.0 and PHP 7.4 are now the oldest supported versions.
+- Changed: Internet Explorer is no longer supported.
+- Changed: Themes and custom code that need jQuery have to load it themselves. Social Snap no longer does.
 
 = 1.5 =
 - Security: Removed the legacy Social Pug, Social Warfare, MashShare and Flat Social Buttons import tools, which fixes a PHP Object Injection issue (CVE-2026-118080) in the Social Pug importer.

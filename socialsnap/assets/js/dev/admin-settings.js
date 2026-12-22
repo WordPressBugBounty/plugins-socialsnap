@@ -23,13 +23,13 @@
 		 */
 		init: function () {
 			// Document ready
-			$(document).ready(SocialSnapSettings.ready);
+			$(SocialSnapSettings.ready);
 
 			// Window load
 			$(window).on("load", SocialSnapSettings.load);
 
 			// Window resize
-			$(window).ss_smartresize(SocialSnapSettings.resize);
+			$.onResize(SocialSnapSettings.resize);
 		},
 
 		//--------------------------------------------------------------------//
@@ -64,7 +64,7 @@
 			document.querySelector('#ss-left-panel').classList.add('ss-loaded');
 
 			// Check for unsaved options on exit.
-			$(window).bind(
+			$(window).on(
 				"beforeunload",
 				SocialSnapSettings.checkSerializedOptions
 			);
@@ -149,7 +149,7 @@
 						// Find the parent menu item in grand parent and click it
 						$(".ss-grandparent-menu")
 							.find('a[href="' + $hash + '"]')
-							.click();
+							.trigger("click");
 
 						found = true;
 						return false;
@@ -166,10 +166,10 @@
 							// Open parent menu
 							$(".ss-grandparent-menu")
 								.find('a[href="' + $id + '"]')
-								.click();
+								.trigger("click");
 
 							// Open child menu
-							$this.find('a[href="' + $hash + '"]').click();
+							$this.find('a[href="' + $hash + '"]').trigger("click");
 
 							found = true;
 							return false;
@@ -262,7 +262,7 @@
 					) {
 						$(
 							"#ss-close-share-networks-modal, #ss-close-follow-networks-modal"
-						).click();
+						).trigger("click");
 					}
 				} else {
 					// Hide self
@@ -281,7 +281,7 @@
 					) {
 						$(
 							"#ss-close-share-networks-modal, #ss-close-follow-networks-modal"
-						).click();
+						).trigger("click");
 					}
 
 					// Update URL hash
@@ -648,7 +648,7 @@
 							.find(".ss-social-share-label")
 							.show()
 							.find("span")
-							.html(value);
+							.text(value);
 					}
 				}
 			);
@@ -674,7 +674,7 @@
 					container
 						.find(".ss-share-all .ss-network-label")
 						.show()
-						.html(value);
+						.text(value);
 				}
 			);
 
@@ -1041,7 +1041,7 @@
 					) {
 						$(position.selector + " .ss-network-count").each(
 							function (index, el) {
-								count = parseInt($(this).html());
+								var count = parseInt($(this).html());
 
 								if (count < parseInt($this.val())) {
 									$(this).hide();
@@ -1070,7 +1070,7 @@
 							":checked"
 						)
 					) {
-						count = parseInt(
+						var count = parseInt(
 							$(
 								".ss-share-" +
 									position.id +
@@ -1252,7 +1252,7 @@
 					$(".ss-follow-configure-note").hide();
 
 					if (value != "") {
-						label.addClass("ss-follow-network-account").html(value);
+						label.addClass("ss-follow-network-account").text(value);
 						$("#ss-right-panel")
 							.find(".ss-follow-network.ss-" + network + "-color")
 							.parent()
@@ -1260,14 +1260,14 @@
 					} else {
 						label
 							.removeClass("ss-follow-network-account")
-							.html(label.parent().data("name"));
+							.text(label.parent().data("name"));
 						$("#ss-right-panel")
 							.find(".ss-follow-network.ss-" + network + "-color")
 							.parent()
 							.hide();
 						if (
 							0 ==
-							$("#ss-right-panel .ss-follow-column:visible")
+							$("#ss-right-panel .ss-follow-column").visible()
 								.length
 						) {
 							$(".ss-follow-configure-note").show();
@@ -1298,7 +1298,7 @@
 							)
 							.addClass("has-label")
 							.show()
-							.html(value);
+							.text(value);
 					} else {
 						$("#ss-right-panel")
 							.find(
@@ -1332,7 +1332,7 @@
 									network +
 									"-color .ss-follow-network-count-number"
 							)
-							.html(value);
+							.text(value);
 					} else {
 						$("#ss-right-panel")
 							.find(
@@ -1360,7 +1360,7 @@
 			$("[name=ss_sf_button_labels]").trigger("change");
 
 			// Prevent follow button clicks on admin page.
-			$("#ss-right-panel .ss-follow-network").click(function (e) {
+			$("#ss-right-panel .ss-follow-network").on("click", function (e) {
 				e.preventDefault();
 				return false;
 			});
@@ -1379,13 +1379,13 @@
 			);
 
 			// Prevent Click to Tweet clicks on admin page.
-			$("#ss-right-panel .ss-ctt-tweet, ss-ctt-link").click(function (e) {
+			$("#ss-right-panel .ss-ctt-tweet, #ss-right-panel .ss-ctt-link").on("click", function (e) {
 				e.preventDefault();
 				return false;
 			});
 
 			// Please configure follow network notice
-			if (0 == $("#ss-right-panel .ss-follow-column:visible").length) {
+			if (0 == $("#ss-right-panel .ss-follow-column").visible().length) {
 				$(".ss-follow-configure-note").show();
 			}
 		},
@@ -1658,7 +1658,9 @@
 			$($("#ss_social_share_networks_display .ss-ss-network")).each(
 				function () {
 					ss_id = $(this).data("id");
-					ss_name = $(this).find(".ss-ss-name").val();
+					ss_name = SocialSnapSettings.escapeHTML(
+						$(this).find(".ss-ss-name").val()
+					);
 
 					ss_desktop = "";
 					ss_mobile = "";
@@ -1741,7 +1743,7 @@
 					'</i><i class="ss-network-icon ss-slide-icon">' +
 					socialsnap_admin.icons.plus +
 					'</i><span class="ss-network-label">' +
-					$("#ss_ss_inline_content_all_networks_label").val() +
+					SocialSnapSettings.escapeHTML(more_label) +
 					'</span></span></a><span class="ss-share-network-tooltip">More Networks</span></li>'
 			);
 			$(".ss-social-icons-container.inline_content").append(
@@ -1752,7 +1754,7 @@
 					'</i><i class="ss-network-icon ss-slide-icon">' +
 					socialsnap_admin.icons.plus +
 					'</i><span class="ss-reveal-label-wrap"><span class="ss-network-label">' +
-					$("#ss_ss_inline_content_all_networks_label").val() +
+					SocialSnapSettings.escapeHTML(more_label) +
 					'</span></span></span></a><span class="ss-share-network-tooltip">More Networks</span></li>'
 			);
 
@@ -2059,8 +2061,8 @@
 				function () {
 					$this = $(this);
 					$rev_wrap = $this.find(".ss-reveal-label-wrap");
-					$label_w = $rev_wrap.find(".ss-network-label:visible");
-					$count_w = $rev_wrap.find(".ss-network-count:visible");
+					$label_w = $rev_wrap.find(".ss-network-label").visible();
+					$count_w = $rev_wrap.find(".ss-network-count").visible();
 					$length = $this.outerWidth();
 
 					if ($label_w.length || $count_w.length) {
@@ -2104,10 +2106,13 @@
 		// Check if Settings are changed and not saved.
 		checkSerializedOptions: function (e) {
 			if (ss_serialized_form != $("#ss-settings-form").serialize()) {
-				return true;
-			} else {
-				e = null;
+				e.preventDefault(); // Browsers ask whether to leave
 			}
+		},
+
+		// Text typed into a field, safe to be placed inside HTML.
+		escapeHTML: function (text) {
+			return $("<div></div>").text(text).html();
 		},
 
 		authorizeNetworks: function () {
@@ -2117,7 +2122,7 @@
 				function (e) {
 					e.preventDefault();
 
-					$("#ss-settings-wrapper .ss-save-button").click();
+					$("#ss-settings-wrapper .ss-save-button").trigger("click");
 
 					var url = $(this).attr("href");
 
@@ -2136,7 +2141,7 @@
 				function (e) {
 					e.preventDefault();
 
-					$("#ss-settings-wrapper .ss-save-button").click();
+					$("#ss-settings-wrapper .ss-save-button").trigger("click");
 
 					var url = $(this).attr("href");
 
@@ -2159,7 +2164,7 @@
 			var authorized = socialsnap_follow_counts_api.authorized;
 			var configured = socialsnap_follow_counts_api.configured_networks;
 
-			$.each(networks, function (index, network) {
+			Object.values(networks).forEach(function (network) {
 				var data = {
 					network: network,
 					authorized: authorized,
@@ -2167,9 +2172,9 @@
 				};
 
 				var to_update = $(
-					".ss-follow-column[data-ss-sf-network-id=" +
+					'.ss-follow-column[data-ss-sf-network-id="' +
 						network +
-						"] .ss-follow-network-count-number"
+						'"] .ss-follow-network-count-number'
 				);
 
 				SocialSnapSettings.updateFollowCounts(
@@ -2198,4 +2203,4 @@
 
 	SocialSnapSettings.init();
 	window.socialsnapsettings = SocialSnapSettings;
-})(jQuery);
+})(socialsnapDom);

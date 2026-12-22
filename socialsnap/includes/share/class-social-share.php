@@ -112,9 +112,6 @@ class SocialSnap_Social_Share {
 		add_shortcode( 'ss_social_share', array( $this, 'shortcode_social_share' ) );
 		add_shortcode( 'ss_on_media_share', array( $this, 'shortcode_on_media_share' ) );
 
-		// Add support for Block Editor.
-		add_action( 'plugins_loaded', array( $this, 'block_editor_support' ) );
-
 		// Refresh share count cache.
 		add_action( 'wp_ajax_socialsnap_ss_cache_refresh', array( $this, 'socialsnap_refresh_share_count_cache' ) );
 
@@ -1011,6 +1008,16 @@ class SocialSnap_Social_Share {
 		// Mobile only social networks.
 		$mobile_only_networks = socialsnap_get_mobile_only_social_share_networks();
 		$container_class      = is_admin() ? ' ' . $location : '';
+
+		// The front page's counts are options: read them all at once. Posts have them in their meta.
+		if ( -1 === (int) $data['post_id'] && function_exists( 'wp_prime_option_caches' ) ) {
+			$options = array( 'socialsnap_homepage_share_count_total' );
+			foreach ( array_keys( $data['options']['networks'] ) as $network ) {
+				$options[] = 'socialsnap_homepage_share_count_' . $network;
+				$options[] = 'socialsnap_homepage_click_share_count_' . $network;
+			}
+			wp_prime_option_caches( $options );
+		}
 		?>
 
 		<ul class="ss-social-icons-container<?php echo esc_attr( $container_class ); ?>">
@@ -1353,8 +1360,15 @@ class SocialSnap_Social_Share {
 			return;
 		}
 
-		$url     = socialsnap_get_current_url();
-		$post_id = socialsnap_get_current_post_id( $url );
+		$url = socialsnap_get_current_url();
+
+		if ( is_singular() && ! socialsnap_is_homepage() ) {
+			// Spare the database lookup by URL.
+			$post_id = get_queried_object_id();
+		} else {
+			$post_id = socialsnap_get_current_post_id( $url );
+		}
+
 		$expired = socialsnap_share_count_expired( $url, $post_id );
 
 		// Only do for published pages.
@@ -1404,6 +1418,7 @@ class SocialSnap_Social_Share {
 		$defaults = array(
 			'networks'       => '',
 			'share_text'     => '',
+			'share_label'    => '',
 			'align'          => socialsnap_settings( 'ss_ss_inline_content_position' ),
 			'total'          => socialsnap_settings( 'ss_ss_inline_content_total_count' ),
 			'shape'          => socialsnap_settings( 'ss_ss_inline_content_button_shape' ),
@@ -1464,7 +1479,7 @@ class SocialSnap_Social_Share {
 			'hide_on_mobile'      => $atts['hide_on_mobile'],
 			'show_total_count'    => $atts['total'],
 			'all_networks'        => $atts['all_networks'],
-			'share_label'         => false,
+			'share_label'         => $atts['share_label'],
 			'format_number'       => $atts['format_number'],
 		);
 
@@ -1507,32 +1522,12 @@ class SocialSnap_Social_Share {
 	}
 
 	/**
-	 * Register Block for Social Share.
-	 *
-	 * @since 1.0.0
-	 */
-	public function block_editor_support() {
-
-		if ( ! function_exists( 'register_block_type' ) ) {
-			return;
-		}
-
-		register_block_type(
-			'socialsnap/social-share',
-			array(
-				'render_callback' => array( $this, 'block_editor_social_share' ),
-			)
-		);
-	}
-
-	/**
 	 * Social Share block editor support.
 	 *
 	 * @param array $attributes Array of block attributes.
 	 * @since 1.0.0
 	 */
 	public function block_editor_social_share( $attributes ) {
-		ob_start();
 
 		$defaults = array(
 			'networks'       => 'twitter;facebook;linkedin',
@@ -1544,6 +1539,8 @@ class SocialSnap_Social_Share {
 			'spacing'        => true,
 			'hide_on_mobile' => false,
 			'all_networks'   => true,
+			'button_color'   => '',
+			'icon_color'     => '',
 		);
 
 		$defaults = apply_filters( 'socialsnap_social_share_block_editor_atts', $defaults );
@@ -1555,16 +1552,13 @@ class SocialSnap_Social_Share {
 
 		$attributes = wp_parse_args( $attributes, $defaults );
 
-		$shortcode = '[ss_social_share';
-
-		foreach ( $attributes as $key => $value ) {
-			$shortcode .= ' ' . $key . '="' . $value . '"';
-		}
-		$shortcode .= ']';
-
-		echo do_shortcode( $shortcode );
-
-		return ob_get_clean();
+		// Call the shortcode directly: attributes put into a shortcode string
+		// could close it and start another one.
+		return SocialSnap_Blocks::wrap(
+			$this->shortcode_social_share( socialsnap_block_shortcode_atts( $attributes ) ),
+			$attributes['button_color'],
+			$attributes['icon_color']
+		);
 	}
 
 	/**
@@ -1588,24 +1582,8 @@ class SocialSnap_Social_Share {
 		update_option( 'socialsnap_homepage_share_count_timestamp', false );
 
 		// Reset individual post/page flag.
-		global $wpdb;
-
-		set_time_limit( 300 );
-
-		$query = "
-			SELECT postmeta.post_id, postmeta.meta_value
-			FROM   $wpdb->postmeta postmeta
-			WHERE  postmeta.meta_key = %s
-		";
-
-		$results = $wpdb->get_results( $wpdb->prepare( $query, 'socialsnap_share_count_timestamp' ) ); // phpcs:ignore
-
-		if ( ! empty( $results ) ) {
-			foreach ( $results as $row ) {
-				update_post_meta( $row->post_id, 'socialsnap_share_count_timestamp', false );
-			}
-		}
-	}
+		delete_post_meta_by_key( 'socialsnap_share_count_timestamp' );
+}
 
 	/**
 	 * Remove incoming parameters.
@@ -1683,7 +1661,7 @@ class SocialSnap_Social_Share {
 		$css = implode( ' ', $css );
 
 		if ( ! is_admin() ) {
-			echo '<style>' . $css . '</style>'; // phpcs:ignore
+			echo '<style>' . wp_strip_all_tags( $css ) . '</style>'; // phpcs:ignore
 		}
 	}
 }

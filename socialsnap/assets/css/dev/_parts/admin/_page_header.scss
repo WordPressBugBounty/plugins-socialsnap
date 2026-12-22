@@ -40,6 +40,11 @@ div.updated {
 	padding: 10px 25px 0;
 }
 
+// WordPress underlines the links in its notices.
+.notice .ss-button {
+	text-decoration: none;
+}
+
 .ss-button {
 	line-height: 1;
 	font-weight: 500;

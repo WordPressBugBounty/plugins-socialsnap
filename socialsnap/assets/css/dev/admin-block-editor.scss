@@ -3,40 +3,124 @@
 @import '_parts/front/_ctt';
 @import '_parts/front/_share';
 @import '_parts/front/_follow';
+@import '_parts/front/_block_colors';
 
+// Click to Tweet is written right in the block.
 .ss-ctt-wrapper {
-	margin: 0;
 
 	.ss-ctt-link {
-		z-index: 3;
+		z-index: 4;
 	}
 
-	// .ss-ctt-tweet {
-	// 	width: 100%;
-	// }
-
-	textarea {
-		font-family: inherit;
-		background-color: transparent;
+	.ss-ctt-tweet {
+		cursor: text;
 	}
 
-	&.ss-ctt-style-5 {
+	// The placeholder has the color of the text, which is white in some designs.
+	[data-rich-text-placeholder]::after {
+		color: inherit;
+		opacity: 0.6;
+	}
+
+	// This one is the text that visitors get.
+	.ss-ctt-link [data-rich-text-placeholder]::after {
+		opacity: 1;
+	}
+}
+
+// The sidebar. Spaces follow WordPress's own: 8px inside a group, 16px between groups.
+.ss-network-picker {
+	margin-bottom: 24px;
+
+	ul {
+		margin: 8px 0 12px;
+		border: 1px solid #ddd;
+		border-radius: 2px;
+		overflow: hidden;
+	}
+
+	li {
+		display: flex;
+		align-items: center;
+		min-height: 36px;
+		margin: 0;
+		padding: 0 6px 0 8px;
+		background: #fff;
+		cursor: grab;
+
+		& + li {
+			border-top: 1px solid #ddd;
+		}
+
 		&:hover {
-			&:before {
-				transition-delay: 0s;
-				transform: scaleY(1);
+			background: #f6f7f7;
+
+			.ss-network-picker-handle {
+				color: #757575;
 			}
 		}
+
+		&.is-dragged {
+			opacity: 0.4;
+		}
 	}
-}
 
-.ss-network-label,
-.ss-follow-network-label {
-    text-transform: capitalize;
-}
+	.ss-network-picker-handle {
+		width: 16px;
+		height: 16px;
+		margin-right: 8px;
+		font-size: 16px;
+		color: #bbb;
+	}
 
-.ss-inline-share-wrapper {
-	margin: 0;
+	.ss-network-picker-icon {
+		display: flex;
+		justify-content: center;
+		width: 16px;
+		margin-right: 8px;
+
+		svg {
+			width: 14px;
+			height: 14px;
+			fill: currentColor;
+		}
+	}
+
+	.ss-network-picker-name {
+		flex: 1;
+		padding: 6px 0;
+		line-height: 16px;
+
+		small {
+			display: block;
+			font-size: 11px;
+			line-height: 14px;
+			color: #757575;
+		}
+	}
+
+	.components-button.has-icon.is-small {
+		width: 24px;
+		min-width: 24px;
+		height: 24px;
+		padding: 0;
+
+		.dashicon {
+			width: 16px;
+			height: 16px;
+			font-size: 16px;
+		}
+	}
+
+	.ss-network-picker-help {
+		margin: 0 0 12px;
+		font-size: 12px;
+		color: #757575;
+
+		a {
+			white-space: nowrap;
+		}
+	}
 }
 
 .blocks-toggle-control {

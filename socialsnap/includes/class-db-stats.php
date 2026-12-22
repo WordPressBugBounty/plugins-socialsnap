@@ -63,39 +63,13 @@ class SocialSnap_Stats extends SocialSnap_DB {
 	}
 
 	/**
-	 * Get stats from database
+	 * Build the WHERE part of a query. Values are escaped here.
 	 *
-	 * @since 1.0.0
+	 * @since 1.6
+	 * @param array $args Query arguments.
+	 * @return string
 	 */
-	public function get_stats( $args = array(), $count = false ) {
-
-		global $wpdb;
-
-		$defaults = array(
-			'number'     => 30,
-			'offset'     => 0,
-			'id'         => 0,
-			'post_id'    => 0,
-			'post_type'  => '',
-			'date'       => '',
-			'network'    => '',
-			'type'       => '',
-			'count'      => '',
-			'location'   => '',
-			'url'        => '',
-			'ip_address' => '',
-			'date_from'  => '',
-			'date_to'    => gmdate( 'Y-m-d H:i:s' ),
-			'orderby'    => 'date',
-			'order'      => 'DESC',
-			'search'     => false,
-		);
-
-		$args = wp_parse_args( $args, $defaults );
-
-		if ( $args['number'] < 1 ) {
-			$args['number'] = 999999999999;
-		}
+	private function get_where( $args ) {
 
 		$where = '';
 
@@ -132,6 +106,46 @@ class SocialSnap_Stats extends SocialSnap_DB {
 			$where .= " `date` < '" . esc_sql( $args['date_to'] ) . "' ";
 		}
 
+		return $where;
+	}
+
+	/**
+	 * Get stats from database
+	 *
+	 * @since 1.0.0
+	 */
+	public function get_stats( $args = array(), $count = false ) {
+
+		global $wpdb;
+
+		$defaults = array(
+			'number'     => 30,
+			'offset'     => 0,
+			'id'         => 0,
+			'post_id'    => 0,
+			'post_type'  => '',
+			'date'       => '',
+			'network'    => '',
+			'type'       => '',
+			'count'      => '',
+			'location'   => '',
+			'url'        => '',
+			'ip_address' => '',
+			'date_from'  => '',
+			'date_to'    => gmdate( 'Y-m-d H:i:s' ),
+			'orderby'    => 'date',
+			'order'      => 'DESC',
+			'search'     => false,
+		);
+
+		$args = wp_parse_args( $args, $defaults );
+
+		if ( $args['number'] < 1 ) {
+			$args['number'] = 999999999999;
+		}
+
+		$where = $this->get_where( $args );
+
 		// Orderby
 		$orderby = ! array_key_exists( $args['orderby'], $this->get_columns() ) ? $this->primary_key : $args['orderby'];
 
@@ -145,10 +159,17 @@ class SocialSnap_Stats extends SocialSnap_DB {
 		// Check for primed cache. The "last changed" marker is part of the key so
 		// a statistics write invalidates these entries without flushing the cache.
 		$last_changed = wp_cache_get_last_changed( 'socialsnap_stats' );
+		$key_args     = $args;
+
+		// Without a start date the end date, which defaults to now, is not used.
+		if ( '' === $args['date_from'] ) {
+			unset( $key_args['date_to'] );
+		}
+
 		if ( true === $count ) {
-			$cache_key = md5( 'socialsnap_stats_count' . serialize( $args ) . $last_changed );
+			$cache_key = md5( 'socialsnap_stats_count' . serialize( $key_args ) . $last_changed );
 		} else {
-			$cache_key = md5( 'socialsnap_stats_' . serialize( $args ) . $last_changed );
+			$cache_key = md5( 'socialsnap_stats_' . serialize( $key_args ) . $last_changed );
 		}
 		$results = wp_cache_get( $cache_key, 'socialsnap_stats' );
 
@@ -159,19 +180,7 @@ class SocialSnap_Stats extends SocialSnap_DB {
 				if ( false === strpos( $args['type'], 'api' ) ) {
 					$results = absint( $wpdb->get_var( "SELECT COUNT({$this->primary_key}) FROM {$this->table_name} {$where};" ) );
 				} else {
-
-					$results = 0;
-					$records = $wpdb->get_results(
-						"SELECT * FROM {$this->table_name} {$where}"
-					);
-
-					if ( is_array( $records ) && ! empty( $records ) ) {
-						foreach ( $records as $record ) {
-							if ( isset( $record->count ) ) {
-								$results += $record->count;
-							}
-						}
-					}
+					$results = intval( $wpdb->get_var( "SELECT SUM(`count`) FROM {$this->table_name} {$where};" ) );
 				}
 			} else {
 
@@ -206,27 +215,34 @@ class SocialSnap_Stats extends SocialSnap_DB {
 
 		$args = wp_parse_args( $args, $defaults );
 
-		$networks = array();
+		$args = wp_parse_args(
+			$args,
+			array(
+				'url'        => '',
+				'network'    => '',
+				'location'   => '',
+				'ip_address' => '',
+				'post_type'  => '',
+				'date'       => '',
+				'date_from'  => '',
+				'date_to'    => gmdate( 'Y-m-d H:i:s' ),
+			)
+		);
 
-		$result = $this->get_stats( $args );
+		$networks  = array();
+		$where     = $this->get_where( $args );
+		$total     = 'share_api' === $args['type'] ? 'SUM(`count`)' : 'COUNT(*)';
+		$cache_key = md5( 'socialsnap_stats_top_' . $total . $where . wp_cache_get_last_changed( 'socialsnap_stats' ) );
+		$result    = wp_cache_get( $cache_key, 'socialsnap_stats' );
+
+		if ( false === $result ) {
+			$result = $wpdb->get_results( "SELECT network, {$total} AS total FROM {$this->table_name} {$where} GROUP BY network ORDER BY MAX(`date`) DESC;" );
+			wp_cache_set( $cache_key, $result, 'socialsnap_stats', 3600 );
+		}
 
 		if ( is_array( $result ) && ! empty( $result ) ) {
-
 			foreach ( $result as $row ) {
-
-				if ( 'share_api' == $args['type'] ) {
-					if ( isset( $networks[ $row->network ] ) ) {
-						$networks[ $row->network ] += $row->count;
-					} else {
-						$networks[ $row->network ] = $row->count;
-					}
-				} else {
-					if ( isset( $networks[ $row->network ] ) ) {
-						$networks[ $row->network ]++;
-					} else {
-						$networks[ $row->network ] = 1;
-					}
-				}
+				$networks[ $row->network ] = intval( $row->total );
 			}
 		}
 
@@ -326,7 +342,9 @@ class SocialSnap_Stats extends SocialSnap_DB {
 			location varchar(20) NOT NULL,
 			ip_address varchar(45) NOT NULL,
 			url varchar(2083) NOT NULL,
-			UNIQUE KEY id (id)
+			UNIQUE KEY id (id),
+			KEY ss_lookup (post_id,type,network,ip_address),
+			KEY ss_type_date (type,date)
 		) {$charset_collate};";
 
 		$db = dbDelta( $sql );

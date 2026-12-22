@@ -1,0 +1,28 @@
+/* ==========================================================================
+*  For visitors who asked their device for less motion
+*  ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+	#ss-floating-bar,
+	#ss-share-hub,
+	#ss-sticky-bar,
+	.ss-inline-share-wrapper,
+	.ss-on-media-container,
+	.ss-popup-overlay,
+	.ss-share-network-tooltip,
+	.ss-follow-wrapper,
+	.ss-ctt-wrapper {
+		&,
+		& *,
+		& *::before,
+		& *::after,
+		&::before,
+		&::after {
+			transition-duration: 0.01ms !important;
+			transition-delay: 0s !important;
+			animation-duration: 0.01ms !important;
+			animation-delay: 0s !important;
+			animation-iteration-count: 1 !important;
+		}
+	}
+}

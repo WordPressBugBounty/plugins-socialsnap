@@ -58,36 +58,6 @@ class SocialSnap_Admin_Editor {
 	 */
 	public function block_editor_assets() {
 
-		wp_enqueue_script(
-			'socialsnap-block-editor-js',
-			SOCIALSNAP_PLUGIN_URL . 'assets/js/admin-block-editor.js',
-			array( 'wp-editor', 'wp-blocks', 'wp-i18n', 'wp-element' ),
-			filemtime( SOCIALSNAP_PLUGIN_DIR . 'assets/js/admin-block-editor.js' ),
-			true
-		);
-
-		wp_enqueue_style(
-			'socialsnap-block-editor-style',
-			SOCIALSNAP_PLUGIN_URL . 'assets/css/admin-block-editor.css',
-			array( 'wp-edit-blocks' ),
-			filemtime( SOCIALSNAP_PLUGIN_DIR . 'assets/css/admin-block-editor.css' )
-		);
-
-		// Localize variables to be used in plugin JavaScript files.
-		$strings = array(
-			'follow_networks'   => socialsnap_get_social_follow_networks(),
-			'share_networks'    => socialsnap_get_social_share_networks(),
-			'ctt_default_style' => socialsnap_settings( 'ss_ctt_preview_style' ),
-			'icons'             => socialsnap()->icons->get_all_svg_icons(),
-			'is_pro'            => socialsnap()->pro,
-		);
-
-		wp_localize_script(
-			'socialsnap-block-editor-js',
-			'socialsnap_block_editor',
-			$strings
-		);
-
 		// Include assets for TinyMCE
 		$this->enqueue_assets();
 	}
@@ -148,7 +118,7 @@ class SocialSnap_Admin_Editor {
 			wp_enqueue_script(
 				'socialsnap-editor-js',
 				SOCIALSNAP_PLUGIN_URL . 'assets/js/admin-editor.js',
-				array( 'jquery' ),
+				array( 'socialsnap-dom' ),
 				SOCIALSNAP_VERSION,
 				true
 			);

@@ -37,15 +37,6 @@ class SocialSnap_Field_color {
 		$this->value       = isset( $value['value'] ) ? $value['value'] : '';
 		$this->description = isset( $value['desc'] ) ? $value['desc'] : '';
 		$this->dependency  = isset( $value['dependency'] ) ? $value['dependency'] : '';
-
-		if ( ! wp_script_is( 'wp-color-picker', 'enqueued' ) ) {
-			wp_enqueue_script( 'wp-color-picker' );
-		}
-
-		if ( ! wp_style_is( 'wp-color-picker', 'enqueued' ) ) {
-			wp_enqueue_style( 'wp-color-picker' );
-		}
-
 	}
 
 	/**
@@ -73,7 +64,7 @@ class SocialSnap_Field_color {
 				<div class="ss-color-picker">
 					<input type="text" class="ss-color-picker-element" value="<?php echo esc_attr( $this->value ); ?>" placeholder="<?php esc_attr_e( 'Select color', 'socialsnap' ); ?>">
 					<input type="hidden" name="<?php echo esc_attr( $this->id ); ?>" id="<?php echo esc_attr( $this->id ); ?>" value="<?php echo esc_attr( $this->value ); ?>" />
-					<div class="ss-color-value" style="background-color: <?php echo esc_attr( $this->value ); ?>"></div>
+					<input type="color" class="ss-color-value" aria-label="<?php echo esc_attr( wp_strip_all_tags( $this->name ) ); ?>" />
 				</div><!-- END .ss-color-picker -->
 			</div><!-- END .ss-field-element -->
 

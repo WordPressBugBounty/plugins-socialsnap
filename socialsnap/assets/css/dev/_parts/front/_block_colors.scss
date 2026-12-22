@@ -1,0 +1,43 @@
+/* ==========================================================================
+*  Colors chosen in the Social Share and Social Follow blocks
+*  ========================================================================== */
+
+.ss-custom-button-color {
+	.ss-social-icons-container > li > a,
+	.ss-follow-network {
+		--ss-button-color: var(--ss-custom-button-color);
+	}
+
+	// Also over the colors of the settings page, which has its own colors for hover.
+	.ss-social-icons-container > li > a:not(:hover),
+	.ss-hover-animation-1 .ss-social-icons-container > li > a {
+		background-color: var(--ss-custom-button-color);
+	}
+
+	// Dark on its own light gray, but not on any other color.
+	.ss-social-icons-container > li > a.ss-share-all {
+		color: #fff !important;
+
+		svg {
+			fill: #fff !important;
+		}
+	}
+}
+
+.ss-custom-icon-color {
+	.ss-social-icons-container > li > a,
+	.ss-social-icons-container > li > a.ss-share-all,
+	.ss-social-icons-container > li > a:not(:hover),
+	.ss-follow-network {
+		color: var(--ss-custom-icon-color) !important;
+	}
+
+	.ss-social-icons-container > li > a svg,
+	.ss-social-icons-container > li > a.ss-share-all svg {
+		fill: currentcolor !important;
+	}
+
+	.ss-follow-network svg {
+		fill: var(--ss-custom-icon-color) !important;
+	}
+}
