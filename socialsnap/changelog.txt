@@ -1,5 +1,11 @@
 == Changelog ==
 
+= 1.7.1 =
+- Improved: When a network no longer gives your number of followers, the button keeps showing the last one. Enter 0 in Number of Followers to show no number.
+- Improved: The preview of the follow buttons shows no number instead of 0, as your site does.
+- Added: Social Snap asks once if you'd like to write a review: on its own pages, the Dashboard and the Plugins page. After "No thanks" it never asks again.
+- Fixed: Follow buttons in the vertical layout line up when only some of them have a number.
+
 = 1.7 =
 - Added: Share buttons for AI assistants: ChatGPT, Claude, Perplexity, Google AI, Grok and Mistral. A click opens the assistant with a question about your page. They are also in the window that the + button opens.
 - Added: Write your own question for the AI assistants in Social Sharing, Manage Networks.

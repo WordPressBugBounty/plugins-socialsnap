@@ -446,7 +446,7 @@
 			send(
 				{
 					action: "ss_sf_counts",
-					sf_networks: JSON.stringify( { network, configured: counts.configured_networks } ),
+					sf_networks: JSON.stringify( { network } ),
 					security: counts.security,
 				},
 				( { count } ) => {

@@ -277,10 +277,11 @@ class SocialSnap_Social_Follow {
 							$count = (int) $this->get_follow_count( $network_id );
 
 							// Nothing instead of "0 Followers" while there is no number. The script shows it if the network gives one.
+							// In the settings, the preview does the same with a class, because its script shows and hides the numbers.
 							$hidden = ! $count && ! is_admin();
 							?>
 
-							<span class="ss-follow-network-count"<?php echo $hidden ? ' style="display:none"' : ''; ?>>
+							<span class="ss-follow-network-count<?php echo ! $count && is_admin() ? ' ss-no-count' : ''; ?>"<?php echo $hidden ? ' style="display:none"' : ''; ?>>
 								<span class="ss-follow-network-count-number"><?php echo esc_html( socialsnap_format_number( $count ) ); ?></span>
 								<span class="ss-follow-network-count-label"><?php echo esc_html( apply_filters( 'socialsnap_follower_count_label', _n( 'Follower', 'Followers', $count, 'socialsnap' ), $count, $network_id ) ); ?></span>
 							</span>
@@ -364,9 +365,9 @@ class SocialSnap_Social_Follow {
 			// Get manual count.
 			$count = isset( $network_settings['manual_followers'] ) ? $network_settings['manual_followers'] : false;
 
-			// The last number that Pinterest gave, until the owner enters one.
-			if ( 'pinterest' === $network && ! $count ) {
-				$count = get_option( 'socialsnap_follow_count_pinterest_' . $network_settings['profile']['username'], $count );
+			// The last number that the network gave, until the owner enters one. 0 shows none.
+			if ( ! is_numeric( $count ) ) {
+				$count = get_option( 'socialsnap_follow_count_' . $network . '_' . $network_settings['profile']['username'], $count );
 			}
 
 			if ( $count != $cache && ! is_admin() ) {
@@ -423,7 +424,10 @@ class SocialSnap_Social_Follow {
 			wp_send_json_success( array( 'count' => socialsnap_format_number( (int) $cached ) ) );
 		}
 
-		if ( is_wp_error( $cached ) || get_site_transient( 'socialsnap_follow_retry_' . $network . '_' . $username ) ) {
+		// The settings page may ask again, because the owner just changed something.
+		$is_owner = current_user_can( apply_filters( 'socialsnap_manage_cap', 'manage_options' ) );
+
+		if ( ! $is_owner && ( is_wp_error( $cached ) || get_site_transient( 'socialsnap_follow_retry_' . $network . '_' . $username ) ) ) {
 			wp_send_json_error();
 		}
 
@@ -446,10 +450,9 @@ class SocialSnap_Social_Follow {
 
 			if ( is_numeric( $result ) ) {
 
-				$current_count = get_option( 'socialsnap_follow_count_' . $network . '_' . $username, 0 );
-
-				if ( $current_count && $current_count < $result ) {
-					update_option( 'socialsnap_follow_count_' . $network . '_' . $username, (int) $result );
+				// Shows when the network stops giving a number, or is disconnected.
+				if ( $result > 0 ) {
+					update_option( 'socialsnap_follow_count_' . $network . '_' . $username, (int) $result, false );
 				}
 
 				set_site_transient( 'socialsnap_follow_count_' . $network . '_' . $username, (int) $result, 24 * 60 * 60 );
@@ -460,7 +463,8 @@ class SocialSnap_Social_Follow {
 			}
 		}
 
-		wp_send_json_error();
+		// What is wrong, for the settings page. This filter is in the setup window too.
+		wp_send_json_error( $is_owner ? array( 'note' => apply_filters( 'socialsnap_follow_count_note', '', $network ) ) : null );
 	}
 
 	/**
@@ -709,12 +713,10 @@ class SocialSnap_Social_Follow {
 			socialsnap_enqueue_assets();
 		}
 
-		// Note: the authorized networks (which include OAuth tokens on Pro) are
-		// deliberately NOT exposed here. The AJAX handler reads them server-side.
+		// Only the names: everyone can read this. The AJAX handler knows the settings and the tokens.
 		$networks = array(
-			'networks'            => $this->expired_counts,
-			'configured_networks' => $this->configured_networks,
-			'security'            => wp_create_nonce( 'socialsnap_social_follow_count' ),
+			'networks' => $this->expired_counts,
+			'security' => wp_create_nonce( 'socialsnap_social_follow_count' ),
 		);
 
 		?>

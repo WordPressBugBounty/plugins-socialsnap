@@ -247,6 +247,7 @@
 
 	a:not(.ss-button) {
 		color: #557ceb;
+		white-space: nowrap;
 
 		&:hover {
 			color: #91aeff;

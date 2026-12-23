@@ -118,7 +118,7 @@
 
 			// Delay on load functions.
 			setTimeout(function () {
-				SocialSnapSettings.updateFollowCountsAPI();
+				SocialSnapSettings.updateFollowCounts();
 			}, 250);
 		},
 
@@ -417,6 +417,8 @@
 
 						// Update the serialized form to disable the exit notice.
 						ss_serialized_form = $("#ss-settings-form").serialize();
+
+						SocialSnapSettings.updateFollowCounts();
 					} else {
 						$("#ss-settings-wrapper").addClass("ss-save-error");
 					}
@@ -1517,6 +1519,128 @@
 				"change"
 			);
 
+			// Social Follow Button Manual Followers. Nothing instead of 0, as on the site.
+			$("#ss-right-panel").on(
+				"change",
+				"[id^=ss_social_follow_connect_networks][id$=_manual_followers]",
+				function () {
+					var value = $(this).val();
+					var network = $(this)
+						.closest(".ss-sf-network-settings")
+						.data("network");
+
+					$("#ss-right-panel")
+						.find(
+							'.ss-follow-column:not([data-automatic="true"]) .ss-' +
+								network +
+								"-color .ss-follow-network-count"
+						)
+						.toggleClass("ss-no-count", !value || "0" === value)
+						.find(".ss-follow-network-count-number")
+						.text(value || "0");
+				}
+			);
+
+			// Social Follow Button Vertical
+			$("#ss-left-panel").on(
+				"change",
+				"[name=ss_sf_button_vertical]",
+				function () {
+					if ($(this).is(":checked")) {
+						$(".ss-follow-wrapper").addClass("ss-follow-vertical");
+					} else {
+						$(".ss-follow-wrapper").removeClass(
+							"ss-follow-vertical"
+						);
+					}
+				}
+			);
+
+			// Social Follow Button color shceme
+			$("#ss-left-panel").on(
+				"change",
+				"[name=ss_sf_button_scheme]",
+				function () {
+					$(".ss-follow-wrapper")
+						.removeClass(
+							"ss-default-style ss-light-style ss-dark-style"
+						)
+						.addClass(
+							"ss-" +
+								$(
+									'input[name="ss_sf_button_scheme"]:checked'
+								).val() +
+								"-style"
+						);
+				}
+			);
+
+			// Social Follow networks username
+			$("#ss-right-panel").on(
+				"propertychange input change keyup paste",
+				"[id^=ss_social_follow_connect_networks][id$=_username]",
+				function () {
+					var value = $(this).val();
+					var network = $(this)
+						.closest(".ss-sf-network-settings")
+						.data("network");
+					var label = $(
+						'#ss-left-panel .ss-follow-networks [data-id="' +
+							network +
+							'"] .ss-follow-network-name'
+					);
+
+					if (value != "") {
+						label.addClass("ss-follow-network-account").text(value);
+					} else {
+						label
+							.removeClass("ss-follow-network-account")
+							.text(label.parent().data("name"));
+					}
+
+					SocialSnapSettings.updateFollowPreview();
+				}
+			);
+			$("[id^=ss_social_follow_connect_networks][id$=_username]").trigger(
+				"change"
+			);
+
+			// Social Follow Button Label
+			$("#ss-right-panel").on(
+				"propertychange input change keyup paste",
+				"[id^=ss_social_follow_connect_networks][id$=_label]",
+				function () {
+					var value = $(this).val();
+					var network = $(this)
+						.closest(".ss-sf-network-settings")
+						.data("network");
+
+					if (value) {
+						$("#ss-right-panel")
+							.find(
+								".ss-follow-column .ss-" +
+									network +
+									"-color .ss-follow-network-label"
+							)
+							.addClass("has-label")
+							.show()
+							.text(value);
+					} else {
+						$("#ss-right-panel")
+							.find(
+								".ss-follow-column .ss-" +
+									network +
+									"-color .ss-follow-network-label"
+							)
+							.removeClass("has-label")
+							.hide();
+					}
+				}
+			);
+			$("[id^=ss_social_follow_connect_networks][id$=_label]").trigger(
+				"change"
+			);
+
 			// Social Follow Button Manual Followers
 			$("#ss-right-panel").on(
 				"change",
@@ -2397,49 +2521,54 @@
 			);
 		},
 
-		updateFollowCountsAPI: function () {
-			if ("undefined" === typeof socialsnap_follow_counts_api) {
-				return;
-			}
+		/**
+		 * Get the numbers of the networks that give them by themselves, for the preview. When one
+		 * doesn't, its setup window says why.
+		 *
+		 * @since 1.7.1
+		 */
+		updateFollowCounts: function () {
+			const key = document.getElementById("ss_social_follow_youtube_key");
 
-			var networks = socialsnap_follow_counts_api.networks;
-			var authorized = socialsnap_follow_counts_api.authorized;
-			var configured = socialsnap_follow_counts_api.configured_networks;
+			document
+				.querySelectorAll(
+					"#ss-right-panel .ss-follow-column:not([hidden])"
+				)
+				.forEach((column) => {
+					const network = column.dataset.ssSfNetworkId;
 
-			Object.values(networks).forEach(function (network) {
-				var data = {
-					network: network,
-					authorized: authorized,
-					configured: configured,
-				};
+					// YouTube only gives it with a key, which may be new.
+					const hasKey = Boolean(key && key.value.trim());
+					const isAutomatic = Boolean(column.dataset.automatic);
 
-				var to_update = $(
-					'.ss-follow-column[data-ss-sf-network-id="' +
-						network +
-						'"] .ss-follow-network-count-number'
-				);
+					if ("youtube" === network ? !hasKey : !isAutomatic) {
+						return;
+					}
 
-				SocialSnapSettings.updateFollowCounts(
-					"ss_sf_counts_api",
-					data,
-					to_update
-				);
-			});
-		},
+					const data = {
+						action: "ss_sf_counts",
+						security: socialsnap_admin.follow_nonce,
+						sf_networks: JSON.stringify({ network }),
+					};
 
-		updateFollowCounts: function (action, follow_data, to_update) {
-			var network = follow_data.network;
+					$.post(socialsnap_admin.ajaxurl, data, (response) => {
+						const { count, note } = response.data || {};
 
-			var data = {
-				action: action,
-				sf_networks: JSON.stringify(follow_data),
-			};
-
-			$.post(socialsnap_admin.ajaxurl, data, function (response) {
-				if (response.success && response.data.count) {
-					to_update.html(response.data.count);
-				}
-			});
+						if (response.success && count) {
+							column.querySelector(
+								".ss-follow-network-count-number"
+							).textContent = count;
+							column
+								.querySelector(".ss-follow-network-count")
+								.classList.remove("ss-no-count");
+						}
+						if (note) {
+							document.querySelector(
+								`.ss-sf-network-settings-${network} .ss-follow-count-note`
+							).textContent = note;
+						}
+					});
+				});
 		},
 	};
 

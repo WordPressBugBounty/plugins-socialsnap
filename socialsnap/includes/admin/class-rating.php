@@ -17,14 +17,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 class SocialSnap_Rating {
 
 	/**
+	 * Where people write a review.
+	 *
+	 * @since 1.7.1
+	 */
+	const REVIEWS = 'https://wordpress.org/support/plugin/socialsnap/reviews/#new-post';
+
+	/**
 	 * Primary class constructor.
 	 *
 	 * @since 1.0.0
 	 */
 	public function __construct() {
 
-		// Admin notice requesting review.
-		// add_action( 'admin_notices',     array( $this, 'review_request' ) );
+		// Ask for a review: under the header of our pages, in the bottom bar of the settings page, and
+		// in a notice of WordPress.
+		add_action( 'in_admin_header', array( $this, 'admin_header' ), 110 );
+		add_action( 'admin_notices', array( $this, 'admin_notice' ) );
+		add_action( 'wp_ajax_socialsnap_review_answered', array( $this, 'save_answer' ) );
 
 		// Admin footer text.
 		add_filter( 'update_footer', array( $this, 'filter_update_footer' ), 999 );
@@ -32,81 +42,153 @@ class SocialSnap_Rating {
 	}
 
 	/**
-	 * Add admin notices as needed for reviews.
+	 * Check if we can ask for a review: only people who manage Social Snap, once it had time to be
+	 * useful, and never again after an answer.
 	 *
-	 * @since 1.0.0
+	 * @since 1.7.1
+	 * @return bool
 	 */
-	public function review_request() {
+	public static function can_ask() {
 
-		// Only consider showing the review request to admin users.
-		if ( ! is_super_admin() ) {
+		$rating = (array) get_option( 'socialsnap_rating', array() );
+
+		// The transient is the answer to the request of the versions before 1.1.7.
+		if ( ! empty( $rating['answered'] ) || get_site_transient( 'socialsnap_notice_request-review-notice' ) ) {
+			return false;
+		}
+
+		if ( socialsnap_settings( 'ss_remove_notices' ) || ! current_user_can( apply_filters( 'socialsnap_manage_cap', 'manage_options' ) ) ) {
+			return false;
+		}
+
+		$activated = array_filter( array_map( 'intval', (array) get_option( 'socialsnap_activated', array() ) ) );
+		$can_ask   = $activated && min( $activated ) < time() - 3 * WEEK_IN_SECONDS;
+
+		/**
+		 * Filter if Social Snap asks for a review.
+		 *
+		 * @since 1.7.1
+		 * @param bool $can_ask True when Social Snap was first activated three weeks ago or earlier.
+		 */
+		return (bool) apply_filters( 'socialsnap_ask_for_review', $can_ask );
+	}
+
+	/**
+	 * Ask on our pages. The settings page has it in its bottom bar.
+	 *
+	 * @since 1.7.1
+	 */
+	public function admin_header() {
+
+		$page = isset( $_GET['page'] ) ? sanitize_key( $_GET['page'] ) : '';
+
+		if ( 0 === strpos( $page, 'socialsnap-' ) && 'socialsnap-settings' !== $page && self::can_ask() ) {
+			self::request();
+		}
+	}
+
+	/**
+	 * Ask in a notice of WordPress, on the first page of the dashboard and in the list of plugins. Not
+	 * where people write or work with something else.
+	 *
+	 * @since 1.7.1
+	 */
+	public function admin_notice() {
+
+		$screen = get_current_screen();
+
+		if ( ! $screen || ! in_array( $screen->id, array( 'dashboard', 'plugins' ), true ) || ! self::can_ask() ) {
 			return;
 		}
+		?>
+		<div id="ss-review-notice" class="notice notice-info is-dismissible">
+			<p>
+				<strong><?php esc_html_e( 'Is Social Snap working well for you?', 'socialsnap' ); ?></strong>
+				<?php esc_html_e( 'A short review on WordPress.org helps other people find it.', 'socialsnap' ); ?>
+			</p>
+			<p style="display: flex; align-items: center; gap: 16px">
+				<a href="<?php echo esc_url( self::REVIEWS ); ?>" class="button" target="_blank" rel="noopener"><?php esc_html_e( 'Write a review', 'socialsnap' ); ?></a>
+				<button type="button" class="button-link"><?php esc_html_e( 'No thanks', 'socialsnap' ); ?></button>
+			</p>
+		</div>
+		<?php
+		self::script( 'ss-review-notice' );
+	}
 
-		// User disabled these notices.
-		if ( socialsnap_settings( 'ss_remove_notices' ) ) {
-			return;
+	/**
+	 * Output the request for our pages.
+	 *
+	 * @since 1.7.1
+	 */
+	public static function request() {
+		?>
+		<div id="ss-review-request" class="ss-review-request" role="region" aria-labelledby="ss-review-title">
+			<p>
+				<strong id="ss-review-title"><?php esc_html_e( 'Is Social Snap working well for you?', 'socialsnap' ); ?></strong>
+				<span><?php esc_html_e( 'A short review on WordPress.org helps other people find it.', 'socialsnap' ); ?></span>
+			</p>
+			<a href="<?php echo esc_url( self::REVIEWS ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Write a review', 'socialsnap' ); ?></a>
+			<button type="button"><?php esc_html_e( 'No thanks', 'socialsnap' ); ?></button>
+		</div>
+		<?php
+		self::script( 'ss-review-request' );
+	}
+
+	/**
+	 * Output the script that saves the answer: a click on the link, the button or the X of a notice.
+	 *
+	 * @since 1.7.1
+	 * @param string $id ID of the element with the request.
+	 */
+	private static function script( $id ) {
+		?>
+		<script>
+			( function () {
+				var request = document.getElementById( <?php echo wp_json_encode( $id ); ?> );
+
+				request.addEventListener( 'click', function ( event ) {
+
+					if ( ! event.target.closest( 'a, button' ) ) {
+						return;
+					}
+
+					fetch( <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>, {
+						method: 'POST',
+						credentials: 'same-origin',
+						keepalive: true,
+						body: new URLSearchParams( {
+							action: 'socialsnap_review_answered',
+							_ajax_nonce: <?php echo wp_json_encode( wp_create_nonce( 'socialsnap_review_answered' ) ); ?>,
+						} ),
+					} );
+
+					// The bottom bar of the settings page has its usual text again.
+					var tip = document.querySelector( '.ss-bottom-bar > p' );
+					if ( tip ) {
+						tip.hidden = false;
+					}
+					request.remove();
+				} );
+			}() );
+		</script>
+		<?php
+	}
+
+	/**
+	 * Remember the answer. Both mean that we don't ask again.
+	 *
+	 * @since 1.7.1
+	 */
+	public function save_answer() {
+
+		check_ajax_referer( 'socialsnap_review_answered' );
+
+		if ( ! current_user_can( apply_filters( 'socialsnap_manage_cap', 'manage_options' ) ) ) {
+			wp_send_json_error();
 		}
 
-		// Verify that we can do a check for reviews.
-		$rating = get_option( 'socialsnap_rating' );
-		$time   = time();
-		$load   = false;
-
-		if ( ! $rating ) {
-			$rating = array(
-				'time'      => $time,
-				'dismissed' => false,
-			);
-			$load   = true;
-		} else {
-			// Check if it has been dismissed or not.
-			if ( ( isset( $rating['dismissed'] ) && ! $rating['dismissed'] ) && ( isset( $rating['time'] ) && ( ( $rating['time'] ) <= $time ) ) ) {
-				$load = true;
-			}
-		}
-
-		// If we cannot load, return early.
-		if ( ! $load ) {
-			return;
-		}
-
-		// Update the review option now.
-		update_option( 'socialsnap_rating', $rating );
-
-		// Fetch total shares.
-		$shares = intval(
-			socialsnap()->stats->get_stats(
-				array(
-					'type' => 'share',
-				),
-				true
-			)
-		);
-
-		// Don't display the notice if share count is less than 30.
-		if ( $shares < 50 ) {
-			return;
-		}
-
-		$message = '<p>' . esc_html__( 'Hey, you just crossed 50 shares via Social Snap - that’s awesome! Could you please do me a BIG favor and give it a 5-star rating on WordPress? Just to help us spread the word and boost our motivation.', 'socialsnap' ) . '</p>';
-
-		$message .= '<p><strong>~ Branko Conjic<br>' . __( 'Co-Founder of Social Snap', 'socialsnap' ) . '</strong></p>';
-
-		$message .= '<p>
-				<a href="https://wordpress.org/support/plugin/socialsnap/reviews/#new-post" class="socialsnap-notice-dismiss-button socialsnap-review-out" target="_blank" rel="noopener">' . esc_html__( 'Ok, you deserve it', 'socialsnap' ) . '</a><br>
-				<a href="#" class="socialsnap-notice-dismiss-button" rel="noopener noreferrer">' . esc_html__( 'Nope, maybe later', 'socialsnap' ) . '</a><br>
-				<a href="#" class="socialsnap-notice-dismiss-button" rel="noopener noreferrer">' . esc_html__( 'I already did', 'socialsnap' ) . '</a>
-			</p>';
-
-		socialsnap_print_notice(
-			array(
-				'type'           => 'info',
-				'message'        => $message,
-				'message_id'     => 'request-review-notice',
-				'is_dismissible' => true,
-			)
-		);
+		update_option( 'socialsnap_rating', array( 'answered' => time() ), false );
+		wp_send_json_success();
 	}
 
 	/**

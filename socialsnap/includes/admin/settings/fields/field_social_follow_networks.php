@@ -254,6 +254,16 @@ class SocialSnap_Field_social_follow_networks {
 							<?php } ?>
 						</p>
 
+						<?php
+						/**
+						 * Add options to a network's setup window.
+						 *
+						 * @since 1.7.1
+						 * @param string $network_id Network ID.
+						 */
+						do_action( 'socialsnap_follow_network_options', $network_id );
+						?>
+
 						<p>
 							<label for="<?php echo esc_attr( $this->id ); ?>_<?php echo esc_attr( $network_id ); ?>_label">
 								<strong><?php esc_html_e( 'Button Label', 'socialsnap' ); ?></strong>
@@ -267,14 +277,28 @@ class SocialSnap_Field_social_follow_networks {
 							<label for="<?php echo esc_attr( $this->id ); ?>_<?php echo esc_attr( $network_id ); ?>_manual_followers">
 								<strong><?php esc_html_e( 'Number of Followers', 'socialsnap' ); ?></strong>
 								<?php
+								$last_count = $username_value ? (int) get_option( 'socialsnap_follow_count_' . $network_id . '_' . $this->value[ $network_id ]['profile']['username'] ) : 0;
+
 								if ( in_array( $network_id, $this->follow_networks_api, true ) ) {
 									/* translators: %1$s is network name */
-									echo esc_html( sprintf( __( 'Updates by itself once %1$s is connected. The number that you enter here shows until then.', 'socialsnap' ), $network_name ) );
+									$note = sprintf( __( 'Updates by itself once %1$s is connected. The number that you enter here shows until then.', 'socialsnap' ), $network_name );
 								} elseif ( in_array( $network_id, socialsnap_social_follow_networks_automatic(), true ) ) {
-									esc_html_e( 'Updates by itself. The number that you enter here shows until then.', 'socialsnap' );
+									$note = __( 'Updates by itself, once a day. The number that you enter here shows until then.', 'socialsnap' );
+								} elseif ( $last_count ) {
+									/* translators: %1$s is network name, %2$s is a number */
+									$note = sprintf( __( 'Enter it yourself, and update it now and then. If you leave this empty, the button shows %2$s, the last number that %1$s gave. Enter 0 to show no number.', 'socialsnap' ), $network_name, number_format_i18n( $last_count ) );
 								} else {
-									esc_html_e( 'Enter it yourself, and update it now and then. If you leave this empty, the button shows no number.', 'socialsnap' );
+									$note = __( 'Enter it yourself, and update it now and then. If you leave this empty, the button shows no number.', 'socialsnap' );
 								}
+
+								/**
+								 * Change what the setup window says about the number of followers.
+								 *
+								 * @since 1.7.1
+								 * @param string $note       Text.
+								 * @param string $network_id Network ID.
+								 */
+								echo '<span class="ss-follow-count-note">' . esc_html( apply_filters( 'socialsnap_follow_count_note', $note, $network_id ) ) . '</span>';
 								?>
 							</label>
 							<input type="number" name="<?php echo esc_attr( $this->id ); ?>[<?php echo esc_attr( $network_id ); ?>][manual_followers]" id="<?php echo esc_attr( $this->id ); ?>_<?php echo esc_attr( $network_id ); ?>_manual_followers" value="<?php echo esc_attr( $this->value[ $network_id ]['manual_followers'] ); ?>"/>
@@ -388,6 +412,11 @@ class SocialSnap_Field_social_follow_networks {
 
 		if ( in_array( $network, $this->follow_networks_api ) ) {
 			return $network_settings['authorized'];
+		}
+
+		// Networks that need no account: once they gave a number.
+		if ( in_array( $network, socialsnap_social_follow_networks_automatic(), true ) && ! empty( $this->value[ $network ]['profile']['username'] ) ) {
+			return is_numeric( get_site_transient( 'socialsnap_follow_count_' . $network . '_' . $this->value[ $network ]['profile']['username'] ) );
 		}
 
 		return false;

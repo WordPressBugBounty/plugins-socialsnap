@@ -557,6 +557,8 @@ class SocialSnap_Settings extends SocialSnap_Admin_Page {
 			'wait_text' => __( 'Please wait&hellip;', 'socialsnap' ),
 			'icons'     => socialsnap()->icons->get_all_svg_icons(),
 			'nonce'     => wp_create_nonce( 'socialsnap-admin' ),
+
+			'follow_nonce' => wp_create_nonce( 'socialsnap_social_follow_count' ),
 		);
 
 		wp_localize_script(
@@ -910,12 +912,18 @@ class SocialSnap_Settings extends SocialSnap_Admin_Page {
 					<?php do_action( 'socialsnap_live_preview' ); ?>
 
 					<div class="ss-bottom-bar ss-clearfix">
-						<p><?php echo wp_kses( $this->get_random_fact(), socialsnap_get_allowed_html_tags( 'post' ) ); ?></p>
+						<?php
+						$ask = SocialSnap_Rating::can_ask();
+						if ( $ask ) {
+							SocialSnap_Rating::request();
+						}
+						?>
+						<p<?php echo $ask ? ' hidden' : ''; ?>><?php echo wp_kses( $this->get_random_fact(), socialsnap_get_allowed_html_tags( 'post' ) ); ?></p>
 
 						<?php if ( ! socialsnap()->pro ) { ?>
 							<a href="<?php echo esc_url( socialsnap_upgrade_link() ); ?>" target="_blank" class="ss-upgrade ss-button"><?php echo socialsnap()->icons->get_svg( 'socialsnap-icon' ); // phpcs:ignore ?><?php echo esc_html( apply_filters( 'socialsnap_upgrade_button_text', __( 'Upgrade Now', 'socialsnap' ) ) ); ?></a>
 						<?php } else { ?>
-							<a href="https://socialsnap.com/docs/" target="_blank" class="ss-upgrade ss-button"><?php echo socialsnap()->icons->get_svg( 'socialsnap-icon' ); // phpcs:ignore ?><?php esc_html_e( 'Visit Help Center', 'socialsnap' ); ?></a>
+							<a href="https://socialsnap.com/docs/" target="_blank" class="ss-upgrade ss-help-center ss-button"><?php echo socialsnap()->icons->get_svg( 'socialsnap-icon' ); // phpcs:ignore ?><?php esc_html_e( 'Visit Help Center', 'socialsnap' ); ?></a>
 						<?php } ?>
 
 					</div><!-- END .ss-bottom-bar -->

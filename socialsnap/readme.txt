@@ -3,7 +3,7 @@ Contributors: socialsnap
 Tags: social share, social sharing, share buttons, social media, click to tweet
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 1.7
+Stable tag: 1.7.1
 Requires PHP: 7.4
 License: GNU General Public License v2.0 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -12,13 +12,18 @@ Social media share buttons for Facebook, X and LinkedIn, AI share buttons for Ch
 
 == Description ==
 
-Social Snap is a free social sharing plugin for WordPress. It adds social share buttons, follow buttons and Click to Tweet boxes to your posts and pages. Visitors can share your content on social media, send it by email, or ask an AI assistant like ChatGPT about it.
+= WordPress social sharing plugin with AI share buttons =
 
-Put the buttons in a floating sidebar, above or below your content, on your images, or anywhere else with a block or a shortcode. A live preview shows each change before you save it.
+[Social Snap](https://socialsnap.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion) is a free social sharing plugin for WordPress. It adds social media share buttons, follow buttons and Click to Tweet boxes to your posts and pages. Visitors can share your content on Facebook, X and LinkedIn, send it by email, or ask an AI assistant like ChatGPT about it.
 
-Everything on this page is in the free plugin, except the part called "Social Snap Pro".
+Put the buttons in a floating sidebar, above or below your content, on your images, or anywhere else with a block or a shortcode. A live preview shows each change before you save it, and you don't need to write any code.
 
-= 13 social share buttons =
+> <strong>Social Snap Pro</strong><br />
+> This is the free version. [Social Snap Pro](https://socialsnap.com/pricing/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion) adds WhatsApp, Pinterest, Threads and 32 more share buttons, share counts, statistics and more places for your buttons. It can also put a paywall on your posts, and share new ones to your social media accounts. Visitors can log in with Google or Facebook.
+
+Everything below is free, unless it says Pro.
+
+= 13 free social share buttons =
 
 * **Social media:** Facebook, X, LinkedIn and Mix
 * **AI assistants:** ChatGPT, Claude, Perplexity, Google AI, Grok and Mistral
@@ -26,19 +31,25 @@ Everything on this page is in the free plugin, except the part called "Social Sn
 
 Pick the ones you want, drag them into order and write your own labels. A More button opens a window with all of them, so a few buttons on the page are enough. You can also show a button only on computers or only on phones.
 
+**With Pro,** you have [48 share buttons](https://socialsnap.com/features/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion#social-sharing), including WhatsApp, Pinterest, Threads, Bluesky, Reddit, Mastodon, Telegram, Microsoft Teams and Tumblr. The share window gets a search box, so visitors find theirs quickly.
+
 = AI share buttons for ChatGPT, Claude and more =
 
 A visitor clicks ChatGPT or Claude, and the assistant opens in a new tab with a question about your page. At first the question asks for a summary. You can write your own, for example "Explain {title} to a beginner: {url}". You don't need an account or an API key.
+
+All six AI buttons are free.
 
 = Floating, inline and image share buttons =
 
 * **Floating Sidebar:** sticky share buttons on the left or right edge of the screen. They stay there while people scroll
 * **Inline Buttons:** above your content, below it, or both
 * **On Media:** on your images, with your share buttons or a Pinterest Save button, always or when a visitor points at the image
-* **Blocks:** Social Share, Social Follow and Click to Tweet, with a live preview in the editor
+* **Blocks:** Social Share, Social Follow and Click to Tweet, with a live preview in the block editor (Gutenberg)
 * **Shortcodes and widgets:** for the classic editor, widget areas and theme templates
 
 You can hide each placement on phones, and turn the share buttons off on a single post or page.
+
+**With Pro,** you get three more places. The Sticky Bar runs along the top or bottom of the screen. The Share Hub is one round button that opens the others. Highlight Share appears when visitors select a sentence, so they can share it as a quote.
 
 = Share buttons that match your design =
 
@@ -46,11 +57,15 @@ You can hide each placement on phones, and turn the share buttons off on a singl
 * With or without labels, and with or without space between the buttons
 * Your own button and icon colors for each Social Share and Social Follow block
 * CSS variables for colors, sizes, spacing, corners and font, if you write your own CSS
-* A preview for computers and phones on the settings page
+* A preview for desktop and mobile on the settings page
+
+**With Pro,** you can choose your own colors for every placement. You also choose how the buttons move when they appear or when a visitor points at them.
 
 = Social media icons for your profiles =
 
 Follow buttons send visitors to your profiles on Facebook, X, Instagram, Pinterest, Tumblr and Mix. Show the icons in one to five columns, in the colors of the networks, light or dark. You can add your follower counts by hand.
+
+**With Pro,** you have [49 networks](https://socialsnap.com/features/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion#social-followers), including YouTube, TikTok, Threads and LinkedIn. The follower counters for Bluesky, Mastodon, Discord and GitHub update by themselves.
 
 = Click to Tweet boxes =
 
@@ -64,24 +79,45 @@ Turn a good sentence into a box that visitors can post on X with one click. Choo
 * The icons are SVG, so they're sharp on every screen
 * The share window works with the keyboard and with screen readers
 
-= Social Snap Pro =
+= Share counters and statistics (Pro) =
 
-[Social Snap Pro](https://socialsnap.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion) is the paid version. It adds:
+A share counter shows how many times people shared your post, in total or on each button. You choose the number it starts from, so a new post doesn't say "0 shares". Eight networks give us their counts, and for the others, your site counts the clicks. If you change the address of your site or your posts, Share Count Recovery adds the old shares to the new ones.
 
-* **35 more share buttons,** including Threads, Bluesky, WhatsApp, Pinterest, Reddit, Mastodon, Telegram, Microsoft Teams and Tumblr, with a search box in the share window
-* **More places for them:** a Sticky Bar, a Share Hub, and Highlight Share, where visitors select a text in your post and share it as a quote
-* **Share counts** from eight networks, and clicks for the others. Share Count Recovery keeps your counts after you change your address
-* **Statistics** about shares, views and Click to Tweet, and share clicks in Google Analytics
-* **Social Meta:** choose the title, description and image that networks show when someone shares a post, with Open Graph and X Card tags
-* **43 more follow networks,** including YouTube, TikTok, Threads and LinkedIn
-* **Your own colors** for every placement, animations, and short links with Bitly
+The [Statistics page](https://socialsnap.com/features/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion#advanced-statistics) shows your top performing posts, and which networks and buttons get the most shares, over a week, a month or a year. You can also see share clicks in Google Analytics, and shorten your links with Bitly.
 
-The Pro and Agency plans also include add-ons:
+= Choose how shared posts look (Pro) =
 
-* **Content Locker:** readers get some pages free, and then pay or sign up to read on. Payments go to your own Stripe or PayPal account
-* **Social Login:** visitors log in with an account they already have
-* **Social Auto-Poster:** your new posts are shared on your social accounts for you
-* **Boost Old Posts:** your older posts are shared again on a schedule
+Pick the title, description and image that Facebook, X and other networks show when someone shares your post. Social Snap adds the Open Graph and X Card tags for you.
+
+= Paywall and content locker for WordPress (Pro add-on) =
+
+[Content Locker](https://socialsnap.com/content-locker/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion) turns your posts into income or a mailing list. Visitors read the start, or a few posts for free, and then pay or sign up to unlock the rest.
+
+* Sell a single post, a pass, or a monthly or yearly subscription
+* Or ask only for an email address
+* Payments go to your own Stripe or PayPal account, and we never take a cut
+* Google can still find your posts
+
+[Try the paywall demos](https://socialsnap.com/content-locker/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion)
+
+= Auto post to social media (Pro add-ons) =
+
+[Social Auto-Poster](https://socialsnap.com/social-auto-poster/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion) shares each new post on Facebook pages, X, LinkedIn, Threads, Bluesky, Mastodon, Telegram and Discord automatically when you publish it. Add hashtags, or write a different text for a single post.
+
+[Boost Old Posts](https://socialsnap.com/boost-old-posts/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion) shares your older posts again on the same networks, a few each day. You choose how many, how old they must be and which categories to leave out.
+
+= Social login (Pro add-on) =
+
+With [Social Login](https://socialsnap.com/social-login/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion), visitors log in or sign up with Google, Facebook, X, LinkedIn, Microsoft, GitHub, Discord, Twitch, Amazon or Slack. The buttons go on your login and registration pages, next to your comments, and in the login forms of WooCommerce and Easy Digital Downloads.
+
+= Which plan do I need? =
+
+* **Free:** 13 share buttons, 6 follow buttons, Click to Tweet, and everything above without a Pro label
+* **Plus:** all Pro features except the add-ons, for 1 site
+* **Pro:** all Pro features and all four add-ons, for 3 sites
+* **Agency:** the same as Pro, for 15 sites
+
+The paid version uses the same settings, so your buttons look the same after you switch. If it isn't for you, ask for your money back within 30 days of buying it.
 
 [Compare the plans](https://socialsnap.com/pricing/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion)
 
@@ -160,6 +196,10 @@ For Facebook, yes. Facebook gives its counts only with a key of your own, and [o
 
 In the block editor, add the **Click to Tweet** block and type your text. In the classic editor, click **Social Snap** above the text and choose Click to Tweet. Visitors click the box, and X opens with your text ready to post.
 
+= Do I keep my settings when I switch to Pro? =
+
+Yes. The paid version is a separate plugin that uses the same settings, so your buttons look the same after the switch. [Our upgrade guide](https://socialsnap.com/help/getting-started/how-to-upgrade-from-social-snap-lite/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion) shows each step.
+
 = Can I turn the share buttons off on one post? =
 
 Yes. Edit the post, open **Social Snap Options** and turn on **Disable Share Buttons**. Buttons that you added with a block or shortcode stay.
@@ -181,6 +221,12 @@ Yes. You can [help translate it on WordPress.org](https://translate.wordpress.or
 Read [our docs](https://socialsnap.com/docs/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion), or ask in the [support forum](https://wordpress.org/support/plugin/socialsnap/).
 
 == Changelog ==
+
+= 1.7.1 =
+- Improved: When a network no longer gives your number of followers, the button keeps showing the last one. Enter 0 in Number of Followers to show no number.
+- Improved: The preview of the follow buttons shows no number instead of 0, as your site does.
+- Added: Social Snap asks once if you'd like to write a review: on its own pages, the Dashboard and the Plugins page. After "No thanks" it never asks again.
+- Fixed: Follow buttons in the vertical layout line up when only some of them have a number.
 
 = 1.7 =
 - Added: Share buttons for AI assistants: ChatGPT, Claude, Perplexity, Google AI, Grok and Mistral. A click opens the assistant with a question about your page. They are also in the window that the + button opens.
@@ -259,6 +305,9 @@ Read [our docs](https://socialsnap.com/docs/?utm_source=wprepo&utm_medium=link&u
 [See changelog for all versions](https://plugins.svn.wordpress.org/socialsnap/trunk/changelog.txt).
 
 == Upgrade Notice ==
+
+= 1.7.1 =
+Follow buttons keep their last number when a network stops giving one, and line up when only some of them have a number.
 
 = 1.7 =
 New share buttons for ChatGPT, Claude, Perplexity, Google AI, Grok and Mistral. On Media buttons no longer change your images, and the share window works with the keyboard. The buttons you already show stay the same.

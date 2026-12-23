@@ -265,8 +265,10 @@ body h4.ss-follow-total-counter {
 
 			padding: 20px 0 14px 0;
 
+			// Next to a button with a number, one without keeps its icon at the top and its label at the bottom.
 			.ss-follow-icon {
 				border-radius: 60px;
+				margin-bottom: auto;
 			}
 		}
 

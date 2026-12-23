@@ -608,6 +608,11 @@ ul#adminmenu a.wp-has-current-submenu:after, ul#adminmenu>li.current>a.current:a
 		}
 	}
 
+	// A network without a number shows none, as on the site.
+	.ss-no-count {
+		display: none !important;
+	}
+
 	// Computer or phone. Content Locker has the same switch above its preview.
 	.ss-preview-devices {
 		display: flex;

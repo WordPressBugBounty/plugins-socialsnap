@@ -1,0 +1,116 @@
+/* ==========================================================================
+*  The request for a review: under the header of a page, and in the bottom bar of the settings
+*  ========================================================================== */
+
+.ss-review-request {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 20px 25px 10px;
+	padding: 12px 12px 12px 20px;
+	border: 1px solid #dcdfe3;
+	border-radius: 3px;
+	background: #fff;
+	color: #50575e;
+	font-size: 13px;
+	line-height: 18px;
+
+	p {
+		margin: 0 auto 0 0;
+		font-size: inherit;
+		line-height: inherit;
+		text-wrap: pretty;
+	}
+
+	strong {
+		color: #1d2327;
+	}
+
+	a,
+	button {
+		flex: none;
+		box-sizing: border-box;
+		padding: 7px 14px;
+		border: 1px solid transparent;
+		border-radius: 3px;
+		background: none;
+		color: #50575e;
+		font: inherit;
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
+		cursor: pointer;
+		transition: background-color .15s, border-color .15s;
+
+		&:focus-visible {
+			outline: 2px solid #4a6bbf;
+			outline-offset: 1px;
+			box-shadow: none;
+		}
+	}
+
+	a {
+		border-color: #c5cbd3;
+		color: #3858b0;
+	}
+
+	a:hover {
+		border-color: #3858b0;
+	}
+
+	button:hover {
+		background: #f0f1f3;
+	}
+
+	.ss-bottom-bar & p {
+		margin-right: auto;
+	}
+
+	.ss-bottom-bar & {
+		flex: 1;
+		margin: 0 16px 0 0;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+	}
+}
+
+// The question has the bar for itself. The button to the help center is back after the answer.
+#ss-right-panel .ss-bottom-bar .ss-review-request {
+	&:has(~ .ss-help-center) {
+		margin-right: 0;
+	}
+
+	~ .ss-help-center {
+		display: none;
+	}
+}
+
+// The bottom bar is one line high, so on smaller screens the question and its two answers stay.
+@media screen and (max-width: 1400px) {
+	.ss-bottom-bar .ss-review-request span {
+		display: none;
+	}
+}
+
+@media screen and (max-width: 1250px) {
+	#ss-right-panel .ss-bottom-bar .ss-review-request {
+		margin-right: 0;
+
+		~ .ss-upgrade {
+			display: none;
+		}
+	}
+}
+
+@media screen and (max-width: 782px) {
+	.ss-review-request {
+		flex-wrap: wrap;
+		padding: 16px;
+
+		p {
+			flex: 1 0 100%;
+			margin-bottom: 6px;
+		}
+	}
+}
