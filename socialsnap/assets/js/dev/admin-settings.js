@@ -50,6 +50,50 @@
 			SocialSnapSettings.revealLabel();
 			SocialSnapSettings.updateSocialNetworkList();
 			SocialSnapSettings.authorizeNetworks();
+			SocialSnapSettings.keepTooltipsInside();
+		},
+
+		/**
+		 * The panel cuts off what is outside of it. Move a tooltip sideways when its question mark
+		 * is near an edge, and show it below when there's no room above.
+		 *
+		 * @since 1.7
+		 */
+		keepTooltipsInside: function () {
+			var panel = document.getElementById("ss-left-panel");
+
+			if (!panel) {
+				return;
+			}
+
+			panel.addEventListener("mouseover", function (event) {
+				var tip = event.target.closest(".ss-tooltip");
+				var list = tip && tip.closest("#ss-left-panel > ul");
+
+				if (!list || tip.contains(event.relatedTarget)) {
+					return;
+				}
+
+				var gap = 8;
+				var icon = tip.getBoundingClientRect();
+				var area = list.getBoundingClientRect();
+				var style = window.getComputedStyle(tip, "::after");
+				var size = function (sides) {
+					return sides.reduce(function (sum, side) {
+						return sum + parseFloat(style[side]);
+					}, 0);
+				};
+				var half = size(["width", "paddingLeft", "paddingRight"]) / 2;
+				var height = size(["height", "paddingTop", "paddingBottom"]) + gap;
+				var center = icon.left + icon.width / 2 - area.left;
+				var inside = Math.max(half + gap, Math.min(center, list.clientWidth - half - gap));
+
+				tip.style.setProperty("--ss-tooltip-shift", inside - center + "px");
+				tip.classList.toggle(
+					"ss-tooltip-below",
+					icon.top - height < area.top && icon.bottom + height < area.top + list.clientHeight
+				);
+			});
 		},
 
 		/**
@@ -163,10 +207,18 @@
 						var $id = "#" + $this.attr("id");
 
 						if ($this.find('a[href="' + $hash + '"]').length) {
+							var $parent = $(".ss-grandparent-menu").find(
+								'a[href="' + $id + '"]'
+							);
+
+							// Needs a license: its menu doesn't open, so its child can't either
+							if (!$parent.length) {
+								found = true;
+								return false;
+							}
+
 							// Open parent menu
-							$(".ss-grandparent-menu")
-								.find('a[href="' + $id + '"]')
-								.trigger("click");
+							$parent.trigger("click");
 
 							// Open child menu
 							$this.find('a[href="' + $hash + '"]').trigger("click");
@@ -467,6 +519,9 @@
 
 			// Display on media preview
 			else if (-1 !== current_page.indexOf("on_media")) {
+				$("#ss-right-panel")
+					.addClass("ss-empty-preview")
+					.removeClass("ss-no-previews");
 				$(".ss-preview-social_share_on_media").addClass(
 					"ss-visible-preview"
 				);
@@ -481,7 +536,7 @@
 					"ss-visible-preview"
 				);
 				SocialSnapSettings.animateStickyBar();
-			} else if (-1 !== current_page.indexOf("follow_default_settings")) {
+			} else if (-1 !== current_page.indexOf("social_follow")) {
 				$("#ss-right-panel")
 					.addClass("ss-empty-preview")
 					.removeClass("ss-no-previews");
@@ -491,7 +546,148 @@
 					.addClass("ss-empty-preview")
 					.removeClass("ss-no-previews");
 				$(".ss-preview-ctt").addClass("ss-visible-preview");
+			} else if (-1 !== current_page.indexOf("share_highlight")) {
+				$("#ss-right-panel")
+					.addClass("ss-empty-preview")
+					.removeClass("ss-no-previews");
+				$(".ss-preview-social_share_highlight").addClass(
+					"ss-visible-preview"
+				);
 			}
+
+			SocialSnapSettings.showWherePreviewed();
+		},
+
+		/**
+		 * Show the open preview as a computer or a phone does, and say so when nothing shows there.
+		 *
+		 * @since 1.7
+		 */
+		setPreviewDevice: function (device) {
+			const panel = document.querySelector("#ss-right-panel");
+			const note = panel.querySelector(".ss-preview-note");
+
+			panel.classList.toggle("ss-phone-preview", "phone" === device);
+			panel
+				.querySelectorAll(".ss-preview-bar [data-device]")
+				.forEach((button) =>
+					button.setAttribute(
+						"aria-pressed",
+						button.dataset.device === device
+					)
+				);
+
+			note.textContent = "";
+			if (SocialSnapSettings.isPreviewHidden(device)) {
+				note.textContent = note.dataset[device];
+			}
+		},
+
+		getPreviewDevice: function () {
+			const button = document.querySelector(
+				'.ss-preview-bar [aria-pressed="true"]'
+			);
+			return button.dataset.device;
+		},
+
+		isPreviewHidden: function (device) {
+			const names = {
+				phone: "ss-hide-on-mobile",
+				computer: "ss-hide-on-desktop",
+			};
+			const shown = document.querySelector(
+				".ss-preview-screen.ss-visible-preview :is(#ss-floating-bar, #ss-share-hub, #ss-sticky-bar, .ss-inline-share-wrapper, .ss-on-media-wrapper, .ss-ctt-wrapper)"
+			);
+
+			return null !== shown && shown.classList.contains(names[device]);
+		},
+
+		/**
+		 * Open a preview on a device where its buttons show: phones for a bar that only phones have.
+		 *
+		 * @since 1.7
+		 */
+		showWherePreviewed: function () {
+			const now = SocialSnapSettings.getPreviewDevice();
+			const device = [now, "computer", "phone"].find(
+				(name) => !SocialSnapSettings.isPreviewHidden(name)
+			);
+
+			$("#ss-right-panel").toggleClass(
+				"ss-with-devices",
+				null !==
+					document.querySelector(
+						'.ss-visible-preview:is([class*="ss-preview-social_share_"], .ss-preview-ctt)'
+					)
+			);
+
+			SocialSnapSettings.setPreviewDevice(device || now);
+		},
+
+		/**
+		 * Highlight Share preview: the chosen networks in their order, or only the text when it is off.
+		 *
+		 * @since 1.7
+		 */
+		updateHighlightPreview: function () {
+			const preview = document.querySelector(
+				".ss-preview-social_share_highlight"
+			);
+
+			if (!preview) {
+				return;
+			}
+
+			const toolbar = preview.querySelector("#ss-highlight-share");
+			const field = (name) =>
+				document.querySelector(`[name="ss_ss_highlight_${name}"]`);
+			const chosen = [
+				...document.querySelectorAll(
+					"#ss_ss_highlight_networks_wrapper [data-id]"
+				),
+			].filter((item) => {
+				const button = toolbar.querySelector(
+					`li[data-id="${item.dataset.id}"]`
+				);
+				button.hidden = !item.querySelector('[type="checkbox"]').checked;
+				button.parentElement.append(button);
+				return !button.hidden;
+			});
+
+			const isOn = field("enabled").checked && chosen.length > 0;
+
+			preview.classList.toggle("ss-off", !isOn);
+
+			// As in class-highlight-share.php
+			const isCircles = "circles" === field("style").value;
+			const box = isCircles ? "" : field("box").value;
+			toolbar.className = [
+				isCircles ? "ss-floating-circles" : `ss-box-${box}`,
+				isOn ? "ss-visible" : "",
+			].join(" ");
+			toolbar.style.setProperty(
+				"--ss-highlight-box",
+				"custom" === box ? field("box_color").value : ""
+			);
+
+			const hasColors = field("custom_colors").checked;
+			const colors = {
+				background: "button_background_color",
+				icon: "button_icon_color",
+				"background-hover": "button_background_hover_color",
+				"icon-hover": "button_icon_hover_color",
+			};
+
+			toolbar.style.setProperty(
+				"--ss-highlight-opacity",
+				hasColors ? 1 : ""
+			);
+			Object.entries(colors).forEach(([name, setting]) => {
+				toolbar.style.setProperty(
+					`--ss-highlight-${name}`,
+					hasColors ? field(setting).value : ""
+				);
+			});
 		},
 
 		/**
@@ -501,6 +697,15 @@
 		 */
 		detectPreviewChanges: function () {
 			var position;
+
+			// Computer or phone
+			$("#ss-right-panel").on(
+				"click",
+				".ss-preview-bar [data-device]",
+				function () {
+					SocialSnapSettings.setPreviewDevice(this.dataset.device);
+				}
+			);
 
 			// Enable a sharing position
 			$("#ss-left-panel").on(
@@ -533,6 +738,14 @@
 			);
 
 			$("[id^=ss_][id$=_enabled]").trigger("change");
+
+			// Highlight Share
+			$("#ss-left-panel").on(
+				"change",
+				"[name^=ss_ss_highlight_], #ss_ss_highlight_networks_wrapper .ss-sortable-checkboxes",
+				SocialSnapSettings.updateHighlightPreview
+			);
+			SocialSnapSettings.updateHighlightPreview();
 
 			// Left/Right position
 			$("#ss-left-panel").on(
@@ -994,6 +1207,10 @@
 					} else {
 						$(position.selector).removeClass("ss-hide-on-mobile");
 					}
+
+					SocialSnapSettings.setPreviewDevice(
+						SocialSnapSettings.getPreviewDevice()
+					);
 				}
 			);
 
@@ -1249,30 +1466,15 @@
 							'"] .ss-follow-network-name'
 					);
 
-					$(".ss-follow-configure-note").hide();
-
 					if (value != "") {
 						label.addClass("ss-follow-network-account").text(value);
-						$("#ss-right-panel")
-							.find(".ss-follow-network.ss-" + network + "-color")
-							.parent()
-							.show();
 					} else {
 						label
 							.removeClass("ss-follow-network-account")
 							.text(label.parent().data("name"));
-						$("#ss-right-panel")
-							.find(".ss-follow-network.ss-" + network + "-color")
-							.parent()
-							.hide();
-						if (
-							0 ==
-							$("#ss-right-panel .ss-follow-column").visible()
-								.length
-						) {
-							$(".ss-follow-configure-note").show();
-						}
 					}
+
+					SocialSnapSettings.updateFollowPreview();
 				}
 			);
 			$("[id^=ss_social_follow_connect_networks][id$=_username]").trigger(
@@ -1384,10 +1586,33 @@
 				return false;
 			});
 
-			// Please configure follow network notice
-			if (0 == $("#ss-right-panel .ss-follow-column").visible().length) {
-				$(".ss-follow-configure-note").show();
+			SocialSnapSettings.updateFollowPreview();
+		},
+
+		/**
+		 * Follow buttons preview: the networks that are set up, or a note when there are none.
+		 *
+		 * @since 1.7
+		 */
+		updateFollowPreview: function () {
+			const preview = document.querySelector(
+				".ss-follow-preview-shortcode"
+			);
+			if (!preview) {
+				return;
 			}
+
+			let shown = 0;
+			preview.querySelectorAll(".ss-follow-column").forEach((column) => {
+				const username = document.getElementById(
+					`ss_social_follow_connect_networks_${column.dataset.ssSfNetworkId}_profile_username`
+				);
+				const ready = Boolean(username && username.value.trim());
+				column.hidden = !ready;
+				shown += ready ? 1 : 0;
+			});
+
+			preview.classList.toggle("ss-follow-empty", !shown);
 		},
 
 		resolvePosition: function ($id) {
@@ -1446,7 +1671,7 @@
 				"#ss-share-hub",
 				".ss-inline-share-wrapper",
 				".ss-on-media-wrapper",
-				"#ss-sticky-bar",
+				"#ss-sticky-bar:not(.ss-as-inline-sticky-bar)",
 			];
 
 			var i,
@@ -1560,6 +1785,12 @@
 							" .ss-social-icons-container > li > .ss-pinit-button:hover { color: " +
 							icon_hover_color +
 							"}";
+					}
+
+					// The sticky bar can have the inline buttons.
+					if ("inline_content" === positions[i]) {
+						css += `#ss-sticky-bar .ss-inline-share-wrapper .ss-social-icons-container > li > a.ss-share-all { color: ${icon_color} !important}`;
+						css += `#ss-sticky-bar .ss-inline-share-wrapper .ss-social-icons-container > li > a.ss-share-all:hover { color: ${icon_hover_color} !important}`;
 					}
 
 					if ("sticky_bar" === positions[i]) {
@@ -1976,6 +2207,17 @@
 
 		bindStickyBarChanges: function () {
 			var sticky_bar = "#ss-sticky-bar";
+
+			$("#ss-left-panel").on(
+				"change",
+				'input[name="ss_ss_sticky_bar_visibility"]',
+				function () {
+					$(sticky_bar)
+						.removeClass("ss-hide-on-desktop ss-hide-on-mobile")
+						.addClass($(this).val());
+					SocialSnapSettings.showWherePreviewed();
+				}
+			);
 
 			// Bar position
 			$("#ss-left-panel").on(

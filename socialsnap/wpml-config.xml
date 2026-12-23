@@ -14,6 +14,24 @@
 				<key name="mix">
 					<key name="text" />		
 				</key>
+				<key name="chatgpt">
+					<key name="text" />		
+				</key>
+				<key name="claude">
+					<key name="text" />		
+				</key>
+				<key name="perplexity">
+					<key name="text" />		
+				</key>
+				<key name="googleai">
+					<key name="text" />		
+				</key>
+				<key name="grok">
+					<key name="text" />		
+				</key>
+				<key name="mistral">
+					<key name="text" />		
+				</key>
 				<key name="envelope">
 					<key name="text" />		
 				</key>
@@ -24,6 +42,7 @@
 					<key name="text" />		
 				</key>
 			</key>
+			<key name="ss_ss_ai_prompt" />
 			<key name="ss_ss_inline_content_share_label" />
 			<key name="ss_ss_inline_content_all_networks_label" />
 			<key name="ss_social_follow_connect_networks">

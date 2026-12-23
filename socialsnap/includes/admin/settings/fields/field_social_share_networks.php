@@ -72,7 +72,7 @@ class SocialSnap_Field_social_share_networks {
 				<?php if ( ! socialsnap()->pro ) { ?>
 					<div class="ss-pro-notice">
 						<?php
-						esc_html_e( 'Unlock 30+ share networks, share counters for all networks, URL shortening, custom share images and descriptions and more awesome features!', 'socialsnap' );
+						esc_html_e( 'Social Snap Pro adds 35 more buttons, including Threads, Bluesky, WhatsApp and Pinterest, and share counts for more networks.', 'socialsnap' );
 						?>
 
 						<a href="<?php echo esc_url( socialsnap_upgrade_link() ); ?>" target="_blank"><?php echo esc_html( apply_filters( 'socialsnap_upgrade_button_text', __( 'Upgrade Now', 'socialsnap' ) ) ); ?></a>

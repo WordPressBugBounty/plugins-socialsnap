@@ -390,12 +390,8 @@ body.admin-bar {
 .ss-on-media-image-wrap {
 	display: inline-block !important;
 	position: relative !important;
+	max-width: 100%;
 	line-height: 0;
-
-	& > img {
-		margin: 0 !important;
-		// display: block; Removed v1.0.4, line break bug
-	}
 
 	&:hover .ss-social-icons-container {
 		opacity: 1;
@@ -417,6 +413,85 @@ body.admin-bar {
 	}
 }
 
+// The image keeps the size and the place that the theme gives it, as if we weren't there: these two have
+// no box of their own, and the buttons find the image by its name.
+@supports (anchor-scope: --ss-image) {
+	span.ss-on-media-container {
+		&,
+		& > .ss-on-media-image-wrap {
+			display: contents !important;
+			line-height: inherit;
+		}
+
+		& > .ss-on-media-image-wrap {
+			anchor-scope: --ss-image;
+
+			& > img {
+				anchor-name: --ss-image;
+			}
+		}
+
+		.ss-on-media-wrapper {
+			position: absolute;
+			position-anchor: --ss-image;
+			position-visibility: anchors-visible;
+			top: anchor(top);
+			left: anchor(left);
+			width: anchor-size(width);
+			height: anchor-size(height);
+			line-height: 0;
+			pointer-events: none;
+		}
+
+		.ss-social-icons-container > li {
+			pointer-events: auto;
+		}
+	}
+}
+
+// Browsers from before 2026: as close as a box around the image gets.
+@supports not (anchor-scope: --ss-image) {
+	span.ss-on-media-container {
+		.ss-on-media-image-wrap {
+			float: none !important;
+			margin: 0 !important;
+			vertical-align: bottom;
+
+			& > img {
+				margin: 0 !important;
+			}
+		}
+
+		&.alignleft {
+			float: left;
+			margin: 0 1.5em 0.5em 0 !important;
+		}
+
+		&.alignright {
+			float: right;
+			margin: 0 0 0.5em 1.5em !important;
+		}
+
+		// Galleries that crop their images to one height
+		.wp-block-gallery.has-nested-images.is-cropped & {
+			&,
+			& > .ss-on-media-image-wrap {
+				display: flex !important;
+				flex: 1 0 0%;
+				width: 100%;
+				height: 100%;
+			}
+		}
+
+		// Images that fill a box
+		.is-image-fill-element &,
+		.is-image-fill-element & > .ss-on-media-image-wrap {
+			position: absolute !important;
+			inset: 0;
+		}
+	}
+}
+
 .ss-on-media-wrapper {
 	display: none;
 
@@ -425,7 +500,7 @@ body.admin-bar {
 	}
 
 	.ss-social-icons-container {
-		transition: opacity 0.25s;
+		transition: opacity 0.25s, top 0.2s ease-out;
 		opacity: 0;
 		position: absolute;
 		z-index: 1;
@@ -482,6 +557,11 @@ body.admin-bar {
 	&.ss-top-left-on-media .ss-social-icons-container {
 		top: 15px;
 		left: 15px;
+	}
+
+	// Below the button of Pinterest's browser extension, which is 20px high.
+	.ss-with-pinterest-button &.ss-top-left-on-media .ss-social-icons-container {
+		top: 38px;
 	}
 
 	&.ss-with-spacing.ss-top-left-on-media .ss-social-icons-container,
@@ -545,7 +625,7 @@ body.admin-bar {
 	bottom: 0;
 	left: 0;
 	right: 0;
-	z-index: 99999;
+	z-index: 9999999; // Above the header of every theme.
 	background: rgba(202, 202, 202, 0.75);
 	opacity: 0;
 	transition: opacity 0.3s;
@@ -665,6 +745,23 @@ body.admin-bar {
 		max-height: 90%;
 		width: 720px;
 		height: auto;
+		outline: none;
+
+		// Where the keyboard is. !important because themes style links that have the focus.
+		a:focus-visible,
+		.ss-copy-action-field:focus-visible {
+			outline: 1px solid !important;
+			outline-color: var(--ss-text-color) !important; // clean-css drops a variable from outline
+			outline-offset: 2px !important;
+		}
+
+		.ss-copy-action-field:focus-visible {
+			outline-offset: -1px !important;
+		}
+
+		.ss-close-modal:focus-visible {
+			outline-offset: -11px !important;
+		}
 
 		.ss-popup-heading {
 			display: block;
@@ -678,6 +775,7 @@ body.admin-bar {
 			height: 58px;
 			padding: 0 0 0 24px;
 			margin: 0;
+			white-space: nowrap;
 			border-top-left-radius: 4px;
 			border-top-right-radius: 4px;
 		}
@@ -703,6 +801,98 @@ body.admin-bar {
 			}
 		}
 
+		.ss-popup-search {
+			position: relative;
+			display: flex;
+			flex: 0 1 200px;
+			align-items: center;
+			min-width: 0;
+			margin: 0;
+			margin-inline: auto 12px;
+			line-height: 1;
+			color: #a9a9a9;
+			transition: color 0.15s;
+
+			&:focus-within {
+				color: var(--ss-text-color);
+			}
+
+			& + .ss-close-modal {
+				margin-left: 0;
+			}
+
+			svg {
+				position: absolute;
+				inset-inline-start: 10px;
+				width: 16px;
+				height: 16px;
+				fill: currentColor;
+				pointer-events: none;
+			}
+
+			// !important to prevent themes from changing these values
+			input {
+				width: 100% !important;
+				height: 34px !important;
+				min-height: 0;
+				margin: 0 !important;
+				padding: 0 !important;
+				padding-inline: 34px 10px !important;
+				border: 0 !important;
+				border-radius: var(--ss-radius-small);
+				outline: none;
+				box-shadow: inset 0 0 0 1px transparent !important;
+				background: rgba(0, 0, 0, 0.045);
+				color: var(--ss-text-color);
+				font: inherit;
+				font-size: 14px;
+				font-weight: 400;
+				appearance: none;
+				transition: background 0.15s, box-shadow 0.15s;
+
+				&::placeholder {
+					color: #6d747b;
+					opacity: 1;
+				}
+
+				&::-webkit-search-cancel-button {
+					display: none;
+				}
+
+				&:hover {
+					background: rgba(0, 0, 0, 0.065);
+				}
+
+				&:focus {
+					background: var(--ss-popup-background);
+					box-shadow: inset 0 0 0 1px #8a9199 !important;
+				}
+			}
+		}
+
+		.ss-popup-no-networks {
+			margin: 0;
+			padding: 48px 0;
+			color: var(--ss-text-color);
+			font-size: 14px;
+			line-height: 1.4;
+			text-align: center;
+
+			// Stays in the page, or screen readers miss the text that comes later
+			&:empty {
+				padding: 0;
+			}
+
+			&.ss-only-spoken {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				padding: 0;
+				overflow: hidden;
+				clip-path: inset(50%);
+			}
+		}
+
 		.ss-popup-content {
 			position: relative;
 			top: 0;
@@ -713,6 +903,7 @@ body.admin-bar {
 			background-color: var(--ss-popup-background);
 			border-top: 1px solid rgba(0, 0, 0, 0.1);
 			overflow-y: scroll;
+			scroll-padding: 24px;
 			padding: 24px 24px 20px;
 			border-bottom-left-radius: 4px;
 			border-bottom-right-radius: 4px;
@@ -761,6 +952,10 @@ body.admin-bar {
 				float: left;
 				display: inline-block;
 
+				&[hidden] {
+					display: none;
+				}
+
 				& > a {
 					@extend %remove_link_styles;
 					background-color: var(--ss-button-color);
@@ -799,7 +994,7 @@ body.admin-bar {
 					}
 
 					svg {
-						fill: #fff;
+						fill: currentColor;
 						height: 16px;
 						width: inherit;
 						z-index: 1;
@@ -1134,9 +1329,18 @@ body.admin-bar {
 		.ss-share-network-content {
 			transform: skew(20deg);
 
+			// The area of the icon is slanted like the button, and the icon stays upright.
 			.ss-network-icon {
-				// display: inline-block;
-				// transform: skew(-20deg);
+				transform: skew(-20deg);
+
+				svg {
+					transform: skew(20deg);
+				}
+
+				// The second icon of the slide animation waits outside the button.
+				&.ss-slide-icon {
+					transform: translateX(-120%) skew(-20deg);
+				}
 			}
 		}
 	}
@@ -1257,7 +1461,7 @@ body.admin-bar {
 
 .ss-inline-share-wrapper {
 	.ss-social-icons-container > li > a {
-		color: #fff !important;
+		color: var(--ss-label-color, #fff) !important;
 	}
 }
 
@@ -1383,6 +1587,11 @@ body.admin-bar {
 	&.ss-with-spacing {
 		.ss-network-icon {
 			background-color: rgba(0, 0, 0, 0.1);
+		}
+
+		// The same gray looks stronger on this light button.
+		.ss-share-all .ss-network-icon {
+			background-color: rgba(0, 0, 0, 0.05);
 		}
 	}
 }
@@ -1517,5 +1726,14 @@ body.admin-bar {
 @media screen and (max-width: 500px) {
 	.ss-popup-overlay .ss-popup .ss-popup-networks .ss-popup-network {
 		width: 100%;
+	}
+
+	.ss-popup-overlay .ss-popup .ss-popup-search {
+		flex-grow: 1;
+		margin-inline: 16px 0;
+
+		input {
+			font-size: 16px; // iPhones zoom into a field with a smaller text
+		}
 	}
 }

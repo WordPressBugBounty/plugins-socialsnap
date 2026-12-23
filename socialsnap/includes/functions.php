@@ -282,6 +282,9 @@ function socialsnap_get_share_url( $network, $args = array() ) {
 			break;
 
 		default:
+			if ( isset( socialsnap_get_ai_share_networks()[ $network ] ) ) {
+				$url = socialsnap_get_ai_share_url( $network, socialsnap_get_ai_share_prompt( $args['permalink'], $args['title'] ) );
+			}
 			break;
 	}
 
@@ -363,7 +366,7 @@ function socialsnap_get_current_page_title( $post_id = 0 ) {
 	$title = get_bloginfo( 'name' );
 
 	if ( intval( $post_id ) > 0 || is_singular() ) {
-		$post_id = $post_id ? $post_id : get_the_ID();
+		$post_id = $post_id ? $post_id : socialsnap_get_shown_post_id();
 		$title   = get_the_title( $post_id );
 	} elseif ( is_archive() ) {
 		$title = get_the_archive_title();
@@ -398,6 +401,34 @@ function socialsnap_get_current_url( $post_id = '' ) {
 }
 
 /**
+ * Get the ID of the post that is being shown.
+ * The footer belongs to the page's own post, also when a theme listed other posts before it and forgot
+ * to call wp_reset_postdata().
+ *
+ * @since 1.7
+ * @return int|false
+ */
+function socialsnap_get_shown_post_id() {
+	return is_singular() && doing_action( 'wp_footer' ) ? get_queried_object_id() : get_the_ID();
+}
+
+/**
+ * Check if the page is open in the editor of a page builder.
+ *
+ * @since 1.7
+ * @return bool
+ */
+function socialsnap_is_page_builder() {
+
+	// WPBakery, Elementor, Divi, Beaver Builder, Oxygen and Bricks.
+	$editors = array( 'vc_editable', 'elementor-preview', 'et_fb', 'fl_builder', 'ct_builder', 'bricks' );
+
+	$is_builder = is_user_logged_in() && array_intersect_key( array_flip( $editors ), $_GET ); // phpcs:ignore
+
+	return (bool) apply_filters( 'socialsnap_is_page_builder', $is_builder );
+}
+
+/**
  * Get current page/post ID.
  *
  * @since 1.0.0
@@ -427,7 +458,7 @@ function socialsnap_get_current_post_id( $permalink = null ) {
 	} elseif ( function_exists( 'is_shop' ) && is_shop() ) {
 		$post_id = wc_get_page_id( 'shop' );
 	} elseif ( is_singular() ) {
-		$post_id = get_the_ID();
+		$post_id = socialsnap_get_shown_post_id();
 	} elseif ( socialsnap_is_homepage() ) {
 
 		$posts_page = get_option( 'page_for_posts' );
@@ -510,12 +541,121 @@ function socialsnap_get_social_share_networks() {
 		'twitter'  => 'X',
 		'linkedin' => 'LinkedIn',
 		'mix'      => 'Mix',
+	);
+
+	$networks += socialsnap_get_ai_share_networks();
+
+	$networks += array(
 		'envelope' => 'Email',
 		'print'    => __( 'Print', 'socialsnap' ),
 		'copy'     => __( 'Copy Link', 'socialsnap' ),
 	);
 
 	return apply_filters( 'socialsnap_social_share_networks', $networks );
+}
+
+/**
+ * AI assistants. Their buttons open a new chat with a question about the page.
+ *
+ * @since 1.7
+ * @return array Names by network ID.
+ */
+function socialsnap_get_ai_share_networks() {
+	return array(
+		'chatgpt'    => 'ChatGPT',
+		'claude'     => 'Claude',
+		'perplexity' => 'Perplexity',
+		'googleai'   => 'Google AI',
+		'grok'       => 'Grok',
+		'mistral'    => 'Mistral',
+	);
+}
+
+/**
+ * Networks that closed or no longer accept links. Pages don't show them, but their
+ * names are needed in the statistics, and their counts stay part of the totals.
+ *
+ * @since 1.7
+ * @return array Names by network ID.
+ */
+function socialsnap_get_retired_share_networks() {
+	return array(
+		'amazon'    => 'Amazon',
+		'baidu'     => 'Baidu',
+		'delicious' => 'Delicious',
+		'digg'      => 'Digg',
+		'myspace'   => 'MySpace',
+		'newsvine'  => 'NewsVine',
+		'parler'    => 'Parler',
+		'pocket'    => 'Pocket',
+		'skype'     => 'Skype',
+		'yummly'    => 'Yummly',
+	);
+}
+
+/**
+ * The question that the AI buttons ask, until the site writes its own.
+ *
+ * @since 1.7
+ * @return string
+ */
+function socialsnap_get_default_ai_share_prompt() {
+	return __( 'Summarize this page and tell me its key points: {url}', 'socialsnap' );
+}
+
+/**
+ * The question that the AI buttons ask.
+ *
+ * @since 1.7
+ * @param string $permalink Address of the shared page.
+ * @param string $title     Title of the shared page.
+ * @return string
+ */
+function socialsnap_get_ai_share_prompt( $permalink, $title = '' ) {
+
+	$prompt = trim( (string) socialsnap_settings( 'ss_ss_ai_prompt' ) );
+
+	if ( '' === $prompt ) {
+		$prompt = socialsnap_get_default_ai_share_prompt();
+	}
+
+	// The assistant can't do anything without the address.
+	if ( false === strpos( $prompt, '{url}' ) ) {
+		$prompt .= ' {url}';
+	}
+
+	$title  = wp_strip_all_tags( html_entity_decode( $title, ENT_QUOTES, 'UTF-8' ) );
+	$prompt = strtr(
+		$prompt,
+		array(
+			'{url}'   => $permalink,
+			'{title}' => $title,
+		)
+	);
+
+	return apply_filters( 'socialsnap_ai_share_prompt', $prompt, $permalink, $title );
+}
+
+/**
+ * Link that opens an AI assistant with a question.
+ *
+ * @since 1.7
+ * @param string $network Network ID.
+ * @param string $prompt  The question.
+ * @return string
+ */
+function socialsnap_get_ai_share_url( $network, $prompt ) {
+
+	$links = array(
+		'chatgpt'    => 'https://chatgpt.com/?hints=search&q=',
+		'claude'     => 'https://claude.ai/new?q=',
+		'perplexity' => 'https://www.perplexity.ai/search?q=',
+		'googleai'   => 'https://www.google.com/search?udm=50&q=',
+		'grok'       => 'https://grok.com/?q=',
+		'mistral'    => 'https://chat.mistral.ai/chat?q=',
+	);
+
+	return isset( $links[ $network ] ) ? $links[ $network ] . rawurlencode( $prompt ) : '#';
 }
 
 /**
@@ -547,18 +687,24 @@ function socialsnap_get_social_follow_networks() {
 function socialsnap_get_network_color( $network ) {
 
 	$colors = array(
-		'facebook'  => '#1877f2',
-		'twitter'   => '#000000',
-		'ctt'       => '#1da1f2',
-		'google'    => '#ea4335',
-		'envelope'  => '#323b43',
-		'pinterest' => '#bd081c',
-		'linkedin'  => '#2867b2',
-		'tumblr'    => '#36465d',
-		'copy'      => '#323b43',
-		'other'     => '#323b43',
-		'instagram' => '#c13584',
-		'mix'       => '#ff8226',
+		'facebook'   => '#1877f2',
+		'twitter'    => '#000000',
+		'ctt'        => '#1da1f2',
+		'google'     => '#ea4335',
+		'envelope'   => '#323b43',
+		'pinterest'  => '#bd081c',
+		'linkedin'   => '#2867b2',
+		'tumblr'     => '#36465d',
+		'copy'       => '#323b43',
+		'other'      => '#323b43',
+		'instagram'  => '#c13584',
+		'mix'        => '#ff8226',
+		'chatgpt'    => '#10a37f',
+		'claude'     => '#d97757',
+		'perplexity' => '#20808d',
+		'googleai'   => '#4285f4',
+		'grok'       => '#1d1f23',
+		'mistral'    => '#fa520f',
 	);
 
 	$colors = apply_filters( 'socialsnap_network_colors', $colors );
@@ -577,6 +723,7 @@ function socialsnap_get_network_name( $network ) {
 	$networks = array();
 
 	$networks = array_merge(
+		socialsnap_get_retired_share_networks(),
 		socialsnap_get_social_share_networks(),
 		socialsnap_get_social_follow_networks()
 	);
@@ -633,11 +780,8 @@ function socialsnap_get_social_share_networks_with_api() {
  */
 function socialsnap_social_follow_networks_automatic() {
 
-	$networks = array(
-		'pinterest',
-	);
-
-	return apply_filters( 'socialsnap_social_follow_networks_automatic', $networks );
+	// Pinterest was here. Its profiles no longer show the number to other sites.
+	return apply_filters( 'socialsnap_social_follow_networks_automatic', array() );
 }
 
 /**
@@ -845,7 +989,14 @@ function socialsnap_get_excerpt( $post_id = '' ) {
 	if ( has_excerpt( $post_id ) ) {
 		$excerpt = $the_post->post_excerpt;
 	} else {
-		$excerpt = $the_post->post_content;
+		/**
+		 * Change the text of a post that goes into descriptions, for search engines and social networks.
+		 *
+		 * @since 1.7
+		 * @param string  $text Text as it is saved.
+		 * @param WP_Post $post Post.
+		 */
+		$excerpt = apply_filters( 'socialsnap_post_text', $the_post->post_content, $the_post );
 	}
 
 	// Remove script and style tags
@@ -862,7 +1013,8 @@ function socialsnap_get_excerpt( $post_id = '' ) {
 		$excerpt = implode( ' ', $words );
 	}
 
-	$excerpt = preg_replace( "/\r|\n/", '', $excerpt );
+	// A new paragraph is a space here.
+	$excerpt = trim( preg_replace( "/[\n\r\t ]+/", ' ', $excerpt ) );
 
 	return $excerpt;
 }

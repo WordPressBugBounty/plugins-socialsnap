@@ -25,4 +25,12 @@
 			animation-iteration-count: 1 !important;
 		}
 	}
+
+	// The buttons of the hub still wait before they hide.
+	#ss-share-hub:not(:hover) .ss-social-icons-container {
+		&,
+		& > li a {
+			transition-delay: 0.4s !important;
+		}
+	}
 }

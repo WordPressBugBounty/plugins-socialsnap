@@ -285,7 +285,7 @@ class SocialSnap_Click_To_Tweet {
 		?>
 
 		<?php
-		$content = __( 'Social Snap allows you to create beautiful Click to Tweet boxes in several different styles. #awesome', 'socialsnap' );
+		$content = __( 'Plant wildflowers where nothing else wants to grow.', 'socialsnap' );
 		$style   = socialsnap_settings( 'ss_ctt_preview_style', 'default' );
 		?>
 

@@ -21,7 +21,7 @@ $config = array(
 						'id'      => 'ss_social_share_disable',
 						'name'    => esc_html__( 'Disable Share Buttons', 'socialsnap' ),
 						'type'    => 'editor_toggle',
-						'desc'    => __( 'Hide share buttons on this page. This will not hide the Social Share shortcode.', 'socialsnap' ),
+						'desc'    => __( 'Hides the share buttons on this page. Buttons you added with a shortcode or block stay.', 'socialsnap' ),
 						'default' => false,
 					),
 				),

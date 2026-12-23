@@ -80,6 +80,14 @@ class SocialSnap_Social_Share {
 	protected $post_id = false;
 
 	/**
+	 * Posts whose content is being put together right now, the outer one first.
+	 *
+	 * @since 1.7
+	 * @var array
+	 */
+	protected $open_content = array();
+
+	/**
 	 * Main SocialSnap_Social_Share Instance.
 	 *
 	 * @since 1.1.6
@@ -183,13 +191,17 @@ class SocialSnap_Social_Share {
 
 			switch ( $position ) {
 				case 'sidebar':
-					add_action( 'wp_footer', array( $this, 'render_position_sidebar' ) );
+					// It would cover the buttons of the editor.
+					if ( ! socialsnap_is_page_builder() ) {
+						add_action( 'wp_footer', array( $this, 'render_position_sidebar' ) );
+					}
 					break;
 
 				case 'inline_content':
 					if ( ! is_admin() ) {
 
 						if ( is_singular() || socialsnap_settings( 'ss_ss_inline_content_full_content' ) ) {
+							add_filter( 'the_content', array( $this, 'open_content' ), 1 );
 							add_filter( 'the_content', array( $this, 'filter_content_inline_content_share' ), 100 );
 						} else {
 							add_filter( 'the_excerpt', array( $this, 'filter_content_inline_content_share' ), 100 );
@@ -201,7 +213,6 @@ class SocialSnap_Social_Share {
 
 				case 'on_media':
 					if ( ! is_admin() && socialsnap_settings( 'ss_ss_on_media_enabled' ) && $this->check_display_on( socialsnap_settings( 'ss_ss_on_media_post_types' ) ) ) {
-						add_filter( 'the_content', array( $this, 'filter_content_on_media_share' ), 30 );
 						add_filter( 'the_content', array( $this, 'filter_content_on_media_share' ), 30 );
 						add_filter( 'post_thumbnail_html', array( $this, 'filter_content_on_media_share' ), 30 );
 						add_filter( 'woocommerce_single_product_image_thumbnail_html', array( $this, 'filter_content_on_media_share' ), 30 );
@@ -340,11 +351,17 @@ class SocialSnap_Social_Share {
 		?>
 
 		<div id="ss-all-networks-popup" class="ss-popup-overlay" data-nonce="<?php echo esc_attr( wp_create_nonce( 'socialsnap-ss-counts-refresh' ) ); ?>">
-			<div class="ss-popup">
+			<div class="ss-popup" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'Share via', 'socialsnap' ); ?>" tabindex="-1">
 
 				<div class="ss-popup-heading">
 					<span><?php esc_html_e( 'Share via', 'socialsnap' ); ?></span>
-					<a href="#" class="ss-close-modal" rel="nofollow noopener">
+					<?php if ( count( $all_networks ) > 15 ) { // Fewer are all visible at once. ?>
+						<label class="ss-popup-search">
+							<?php echo socialsnap()->icons->get_svg( 'search' ); // phpcs:ignore ?>
+							<input type="search" placeholder="<?php esc_attr_e( 'Search networks', 'socialsnap' ); ?>" aria-label="<?php esc_attr_e( 'Search networks', 'socialsnap' ); ?>" autocomplete="off" spellcheck="false" enterkeyhint="go" />
+						</label>
+					<?php } ?>
+					<a href="#" class="ss-close-modal" role="button" aria-label="<?php esc_attr_e( 'Close', 'socialsnap' ); ?>" rel="nofollow noopener">
 						<?php echo socialsnap()->icons->get_svg( 'close' ); // phpcs:ignore ?>
 					</a>
 				</div><!-- END .ss-popup-heading -->
@@ -387,6 +404,8 @@ class SocialSnap_Social_Share {
 						<?php } ?>
 					</div><!-- END .ss-popup-networks -->
 
+					<p class="ss-popup-no-networks" role="status" data-text="<?php esc_attr_e( 'No network has this name.', 'socialsnap' ); ?>" data-found="<?php /* translators: %d is a number. */ esc_attr_e( 'Networks found: %d', 'socialsnap' ); ?>"></p>
+
 					<?php socialsnap_signature(); ?>
 
 				</div><!-- END .ss-popup-content -->
@@ -399,7 +418,11 @@ class SocialSnap_Social_Share {
 		$output = apply_filters( 'socialsnap_share_all_popup_output', $output );
 		
 		if ( $output ) {
-			echo wp_kses( $output, socialsnap_get_allowed_html_tags( 'post' ) );
+			$tags          = socialsnap_get_allowed_html_tags( 'post' );
+			$tags['div']  += array_fill_keys( array( 'aria-modal', 'tabindex' ), true );
+			$tags['input'] = array_fill_keys( array( 'type', 'placeholder', 'aria-label', 'autocomplete', 'spellcheck', 'enterkeyhint' ), true );
+
+			echo wp_kses( $output, $tags );
 		}
 	}
 
@@ -434,11 +457,11 @@ class SocialSnap_Social_Share {
 		?>
 
 		<div id="ss-copy-popup" class="ss-popup-overlay">
-			<div class="ss-popup">
+			<div class="ss-popup" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'Copy link', 'socialsnap' ); ?>" tabindex="-1">
 
 				<div class="ss-popup-heading">
 					<span><?php esc_html_e( 'Copy link', 'socialsnap' ); ?></span>
-					<a href="#" class="ss-close-modal" rel="nofollow noopener">
+					<a href="#" class="ss-close-modal" role="button" aria-label="<?php esc_attr_e( 'Close', 'socialsnap' ); ?>" rel="nofollow noopener">
 						<?php echo socialsnap()->icons->get_svg( 'close' ); // phpcs:ignore ?>
 					</a>
 				</div><!-- END .ss-popup-heading -->
@@ -601,6 +624,37 @@ class SocialSnap_Social_Share {
 	}
 
 	/**
+	 * Remember whose content is being put together, before its blocks and shortcodes run.
+	 *
+	 * @since 1.7
+	 * @param string $content Post content.
+	 * @return string
+	 */
+	public function open_content( $content ) {
+
+		$this->open_content   = $this->get_outer_content();
+		$this->open_content[] = get_the_ID();
+
+		return $content;
+	}
+
+	/**
+	 * Posts that the current content is a part of. A shortcode or block can run the_content for a text of
+	 * its own, inside the content of the post.
+	 *
+	 * @since 1.7
+	 * @return array Post IDs.
+	 */
+	private function get_outer_content() {
+
+		global $wp_current_filter;
+
+		$depth = count( array_keys( $wp_current_filter, 'the_content', true ) );
+
+		return array_slice( $this->open_content, 0, max( 0, $depth - 1 ) );
+	}
+
+	/**
 	 * Filter content and insert inline social sharing buttons
 	 *
 	 * @param string $content Post content.
@@ -608,7 +662,18 @@ class SocialSnap_Social_Share {
 	 */
 	public function filter_content_inline_content_share( $content = '' ) {
 
+		// A part of the post, such as an answer in a list of questions. The post itself gets the buttons.
+		if ( in_array( get_the_ID(), $this->get_outer_content(), true ) ) {
+			return $content;
+		}
+
 		if ( ! socialsnap_settings( 'ss_ss_inline_content_enabled' ) && ! is_admin() ) {
+			return $content;
+		}
+
+		// Excerpts and descriptions for search engines are made from the content without its tags, and
+		// would end with "Share via: Facebook X".
+		if ( doing_filter( 'get_the_excerpt' ) || doing_action( 'wp_head' ) ) {
 			return $content;
 		}
 
@@ -694,6 +759,11 @@ class SocialSnap_Social_Share {
 				continue;
 			}
 
+			if ( false !== strpos( $image, 'ss-hidden-pin-image' ) ) {
+				// Only for Pinterest's browser extension.
+				continue;
+			}
+
 			if ( false !== strpos( $image, 'rev-slide' ) ) {
 				// Revolution slide compatibility.
 				continue;
@@ -743,13 +813,15 @@ class SocialSnap_Social_Share {
 
 			ob_start();
 			$this->render_position_on_media( $image_src, $args );
-			$icons = ob_get_clean();
+			$icons = trim( ob_get_clean() ); // A space here would show in a line of text.
 
 			if ( ! $icons ) {
 				continue;
 			}
 
-			$replacement = '<div class="' . $image_class . '"><span class="' . $image_wrap_class . '">' . $image_processed . $icons . '</span></div>';
+			// The script takes the buttons out of the template. Without it they would end the paragraph that
+			// the image is in, because a paragraph can't contain a list.
+			$replacement = '<span class="' . $image_class . '"><span class="' . $image_wrap_class . '">' . $image_processed . '<template class="ss-on-media-template">' . $icons . '</template></span></span>';
 			$content     = str_replace( $image, $replacement, $content );
 		}
 
@@ -782,7 +854,7 @@ class SocialSnap_Social_Share {
 
 		if ( $image_src ) {
 			$attachment_id = (int) socialsnap_get_attachment_id_by_url( $image_src );
-			$attachment    = get_post( $attachment_id );
+			$attachment    = $attachment_id ? get_post( $attachment_id ) : null; // get_post( 0 ) is the page itself.
 
 			if ( $attachment && isset( $attachment->post_content ) ) {
 				$title = $attachment->post_content;
@@ -1179,7 +1251,7 @@ class SocialSnap_Social_Share {
 				?>
 
 				<li>
-					<a href="#" class="<?php echo esc_attr( $no_label_class ); ?>ss-share-all ss-shareall-color" rel="nofollow noopener">
+					<a href="#" aria-label="<?php esc_attr_e( 'More Networks', 'socialsnap' ); ?>" class="<?php echo esc_attr( $no_label_class ); ?>ss-share-all ss-shareall-color" rel="nofollow noopener">
 						<span class="ss-share-network-content">
 							<i class="ss-network-icon"><?php echo socialsnap()->icons->get_svg( 'plus' ); // phpcs:ignore ?></i>
 

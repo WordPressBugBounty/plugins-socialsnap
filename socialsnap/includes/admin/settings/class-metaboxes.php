@@ -202,6 +202,10 @@ class SocialSnap_Metabox {
 
 				$type = isset( $option['type'] ) ? $option['type'] : '';
 
+				if ( 'note' === $type || ( ! empty( $option['only_saved'] ) && ! isset( $_POST[ $option['id'] ] ) ) ) {
+					continue; // Nothing to save, or not in the form
+				}
+
 				if ( 'editor_textarea' === $type ) {
 					$value = isset( $_POST[ $option['id'] ] ) ? sanitize_textarea_field( $_POST[ $option['id'] ] ) : false;
 				} else {
@@ -280,6 +284,11 @@ class SocialSnap_Metabox {
 			foreach ( $option_group['options'] as $option ) {
 
 				$value = get_post_meta( $post->ID, $option['id'], true );
+
+				if ( ! $value && ! empty( $option['only_saved'] ) ) {
+					continue;
+				}
+
 				if ( '' !== $value ) {
 					$option['value'] = $value;
 				} elseif ( metadata_exists( 'post', $post->ID, $option['id'] ) ) {
@@ -330,6 +339,11 @@ class SocialSnap_Metabox {
 				foreach ( $option_group['options'] as $option ) {
 
 					$value = get_post_meta( $post->ID, $option['id'], true );
+
+					if ( ! $value && ! empty( $option['only_saved'] ) ) {
+						continue;
+					}
+
 					if ( '' !== $value ) {
 						$option['value'] = $value;
 					} elseif ( metadata_exists( 'post', $post->ID, $option['id'] ) ) {

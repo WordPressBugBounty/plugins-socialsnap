@@ -82,11 +82,11 @@ class SocialSnap_Field_ctt_related {
 
 				<input type="text" placeholder="@username_1" name="<?php echo esc_attr( $this->id ); ?>[0][username]" id="<?php echo esc_attr( $this->id ); ?>_username_0" value="<?php echo esc_attr( $this->value[0]['username'] ); ?>"/>
 
-				<textarea placeholder="Optional. Shortly describe how @username_1 is related to your X account." name="<?php echo esc_attr( $this->id ); ?>[0][desc]" id="<?php echo esc_attr( $this->id ); ?>_desc_0" rows="2"><?php echo wp_kses( $this->value[0]['desc'], socialsnap_get_allowed_html_tags( 'post' ) ); ?></textarea>
+				<textarea placeholder="Optional. What this account has to do with yours." name="<?php echo esc_attr( $this->id ); ?>[0][desc]" id="<?php echo esc_attr( $this->id ); ?>_desc_0" rows="2"><?php echo wp_kses( $this->value[0]['desc'], socialsnap_get_allowed_html_tags( 'post' ) ); ?></textarea>
 
 				<input type="text" placeholder="@username_2" name="<?php echo esc_attr( $this->id ); ?>[1][username]" id="<?php echo esc_attr( $this->id ); ?>_username_1" value="<?php echo esc_attr( $this->value[1]['username'] ); ?>"/>
 
-				<textarea placeholder="Optional. Shortly describe how @username_2 is related to your X account." name="<?php echo esc_attr( $this->id ); ?>[1][desc]" id="<?php echo esc_attr( $this->id ); ?>_desc_1" rows="2"><?php echo wp_kses( $this->value[1]['desc'], socialsnap_get_allowed_html_tags( 'post' ) ); ?></textarea>
+				<textarea placeholder="Optional. What this account has to do with yours." name="<?php echo esc_attr( $this->id ); ?>[1][desc]" id="<?php echo esc_attr( $this->id ); ?>_desc_1" rows="2"><?php echo wp_kses( $this->value[1]['desc'], socialsnap_get_allowed_html_tags( 'post' ) ); ?></textarea>
 
 			</div>
 		</div>

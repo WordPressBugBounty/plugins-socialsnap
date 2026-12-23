@@ -1,136 +1,105 @@
-=== Social Snap — Social Share Buttons & Click to Tweet ===
+=== Social Snap: Social Share Buttons, Social Sharing & Click to Tweet ===
 Contributors: socialsnap
-Tags: social share, share buttons, click to tweet, floating share, social media
+Tags: social share, social sharing, share buttons, social media, click to tweet
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 1.6
+Stable tag: 1.7
 Requires PHP: 7.4
 License: GNU General Public License v2.0 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Social sharing plugin with share buttons for Facebook, X, LinkedIn and more. Includes Click to Tweet feature.
+Social media share buttons for Facebook, X and LinkedIn, AI share buttons for ChatGPT and Claude, plus follow buttons and Click to Tweet boxes.
 
 == Description ==
 
-= WordPress Social Sharing Plugin =
+Social Snap is a free social sharing plugin for WordPress. It adds social share buttons, follow buttons and Click to Tweet boxes to your posts and pages. Visitors can share your content on social media, send it by email, or ask an AI assistant like ChatGPT about it.
 
-Social Snap is a WordPress social sharing plugin that helps you **drive more traffic and increase engagement** by leveraging the power of social media. Learn more at <a href="https://socialsnap.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion" rel="friend" title="Click here to learn more about Social Snap!">Social Snap</a>.
+Put the buttons in a floating sidebar, above or below your content, on your images, or anywhere else with a block or a shortcode. A live preview shows each change before you save it.
 
-Within minutes, you can have Social Snap up and running. Giving your new and repeat visitors the ability to share your content like wildfire!
-We take pride in providing **high-end UX/UI** within our product. That's why our **easy to use** interface and intuitive design make Social Snap a great choice for beginners and advanced users looking for a social sharing plugin.
+Everything on this page is in the free plugin, except the part called "Social Snap Pro".
 
-Social Snap is loading asynchronously and it's using vector icons that won't slow down your website. We spent months making sure Social Snap performance was top-notch. Expect **great performance** when using it yourself and displaying Social Snap social share and follow options to your visitors.
+= 13 social share buttons =
 
-= Social Share & Follow Buttons =
+* **Social media:** Facebook, X, LinkedIn and Mix
+* **AI assistants:** ChatGPT, Claude, Perplexity, Google AI, Grok and Mistral
+* **More ways to share:** Email, Print and Copy Link
 
-Easily add beautiful and highly customizable **social share buttons**. Choose from most popular social networks and actions.
+Pick the ones you want, drag them into order and write your own labels. A More button opens a window with all of them, so a few buttons on the page are enough. You can also show a button only on computers or only on phones.
 
-* Facebook Share Buttons
-* X Share Buttons
-* LinkedIn Share Buttons
-* Mix Share Buttons
-* Email - Makes it easy to share via Gmail, Yahoo or any other email app
-* Print - Easily allow your visitors to print your content
-* Copy Link - Allows your visitors to copy the current page URL in one click and quickly share with friends.
-* Display individual and/or total share counts
-* Easily edit share button labels and maximize engagement
-* Display different share buttons for mobile/desktop screens
-* "More Networks" button - Choose which share buttons you display and hide the rest inside the Social Snap widget to keep your site clean and clear
+= AI share buttons for ChatGPT, Claude and more =
 
-> Unlock 30+ social share buttons and actions, share counters for all buttons, URL shortening via Bitly and more awesome features by <a href="https://socialsnap.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion" rel="friend" title="Click here to learn more about Social Snap!">upgrading today</a>.
+A visitor clicks ChatGPT or Claude, and the assistant opens in a new tab with a question about your page. At first the question asks for a summary. You can write your own, for example "Explain {title} to a beginner: {url}". You don't need an account or an API key.
 
-Grow your social following with **social follow buttons** and fan counters. Easily allow users to follow your brand across your preferred social media channel.
+= Floating, inline and image share buttons =
 
-* Facebook
-* X
-* Pinterest
-* Tumblr
-* Mix
-* Instagram
-* Display fan counters
-* Plenty customization options
+* **Floating Sidebar:** sticky share buttons on the left or right edge of the screen. They stay there while people scroll
+* **Inline Buttons:** above your content, below it, or both
+* **On Media:** on your images, with your share buttons or a Pinterest Save button, always or when a visitor points at the image
+* **Blocks:** Social Share, Social Follow and Click to Tweet, with a live preview in the editor
+* **Shortcodes and widgets:** for the classic editor, widget areas and theme templates
 
-= Share Buttons Placement =
+You can hide each placement on phones, and turn the share buttons off on a single post or page.
 
-Choose where you would like to show your share buttons:
+= Share buttons that match your design =
 
-* Content share buttons: share buttons before content, share buttons after content, or both before & after content
-* Floating Sidebar Share Buttons - Vertical share bar, fixed to the left or right with plenty customization options available to the share buttons
-* On Media Share Buttons - Add share buttons or Pinterest Save (Pinit) button on your images
-* As a shortcode, social share buttons within your website's layout
-* In your theme/plugin code with template tags
-* Each share button placement can be optionally hidden on mobile devices
+* Rounded, circle, rectangle and slanted buttons in three sizes
+* With or without labels, and with or without space between the buttons
+* Your own button and icon colors for each Social Share and Social Follow block
+* CSS variables for colors, sizes, spacing, corners and font, if you write your own CSS
+* A preview for computers and phones on the settings page
 
-= Highly Customizable =
+= Social media icons for your profiles =
 
-We understand all sites have their own style so we made it easy to customize your share buttons to match your site's design.
+Follow buttons send visitors to your profiles on Facebook, X, Instagram, Pinterest, Tumblr and Mix. Show the icons in one to five columns, in the colors of the networks, light or dark. You can add your follower counts by hand.
 
-* Change share buttons order
-* Change share buttons labels
-* Show/Hide share buttons labels
-* Multiple share button shapes
-* Three share buttons sizes
-* Show share buttons tooltips
-* Show share count for each social network
-* Show total share count
-* Disable share buttons on selected individual pages
-* Control spacing between share buttons & more
+= Click to Tweet boxes =
 
-> <strong>Social Snap Pro</strong><br /><br />
-> This plugin is the lite version of the Social Snap Pro plugin that comes with all the social sharing features you will ever need including all major social networks, share count recovery, social share meta tags, social login, boost old posts, social auto-poster and more! <a href="https://socialsnap.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion" rel="friend" title="Social Snap">Click here to purchase Social Snap Pro now!</a>
+Turn a good sentence into a box that visitors can post on X with one click. Choose from six styles, and add the link to your page, "via @username" and up to two related accounts.
 
-= Click to Tweet Boxes =
+= Lightweight and fast =
 
-A simple way to add "Click to Tweet" share boxes across any post, page or sidebar. No need to style it or mess with any code, it just simply works. Let your visitors share your content on X with just one click.
+* One script and one stylesheet, about 14 KB together when compressed, and no jQuery
+* They load only on pages that show something from Social Snap
+* The buttons load nothing from Facebook, X or any other network. A visitor's browser contacts a network only when they click its button
+* The icons are SVG, so they're sharp on every screen
+* The share window works with the keyboard and with screen readers
 
-* 6 Beautifully Designed Styles
-* Optionally append page link at the end of the tweet
-* Optionally append via @username at the end of the tweet
-* Add up to two accounts that X will suggest to the user to follow after he's Tweeted
+= Social Snap Pro =
 
-= Lightweight & Fast Loading =
+[Social Snap Pro](https://socialsnap.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion) is the paid version. It adds:
 
-* Loads asynchronously so it doesn't slow down your website
-* Uses super-lightweight SVG (vector) icons that are fast to load and look crisp across all devices
+* **35 more share buttons,** including Threads, Bluesky, WhatsApp, Pinterest, Reddit, Mastodon, Telegram, Microsoft Teams and Tumblr, with a search box in the share window
+* **More places for them:** a Sticky Bar, a Share Hub, and Highlight Share, where visitors select a text in your post and share it as a quote
+* **Share counts** from eight networks, and clicks for the others. Share Count Recovery keeps your counts after you change your address
+* **Statistics** about shares, views and Click to Tweet, and share clicks in Google Analytics
+* **Social Meta:** choose the title, description and image that networks show when someone shares a post, with Open Graph and X Card tags
+* **43 more follow networks,** including YouTube, TikTok, Threads and LinkedIn
+* **Your own colors** for every placement, animations, and short links with Bitly
 
-= Fully Responsive & Retina Ready =
+The Pro and Agency plans also include add-ons:
 
-As you'd expect, Social Snap is a 100% mobile responsive social sharing plugin, so no matter the screen size, your social sharing tools will look great on all devices (mobile, tablet, laptop, and desktop). Super-lightweight SVG icons load fast and look crisp at any size.
+* **Content Locker:** readers get some pages free, and then pay or sign up to read on. Payments go to your own Stripe or PayPal account
+* **Social Login:** visitors log in with an account they already have
+* **Social Auto-Poster:** your new posts are shared on your social accounts for you
+* **Boost Old Posts:** your older posts are shared again on a schedule
 
-= Shortcode, Widget & Gutenberg Support =
-
-In addition to the pre-defined placement options for share buttons, with Social Snap shortcodes, widgets and Gutenberg blocks you have total control over where and how you implement social sharing on your site.
-
-= Social Snap PRO =
-
-* **Social Login** - Allow users to login to your website through their favorite social media<br />
-* **Social Auto-Poster** - Automatically post your content to social networks when you publish new posts or pages
-* **Boost Old Posts** - Bring your old posts to life by automatically posting them on social networks<br />
-* **Social Content Locker** - Ask visitors to share your page in order to access the content
-
-Want to unlock more amazing features? <a href="https://socialsnap.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion">Upgrade to our Pro version.</a>
-
-We created Social Snap to give everyone access to all the powerful tools they would need to have a successful social media strategy. Take a look at the screenshots below to see why designers, developers, bloggers, small business owners and more choose Social Snap - Social Sharing plugin!
+[Compare the plans](https://socialsnap.com/pricing/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion)
 
 == Installation ==
 
-= Automatic Installation =
+1. In your WordPress dashboard, go to **Plugins > Add Plugin** and search for "Social Snap".
+2. Click **Install Now**, and then **Activate**.
+3. Go to **Social Snap > Settings** to choose your networks and where the buttons go.
 
-Automatic installation is the easiest way to install Social Snap as WordPress handles the file transfers itself. To do an automatic install of Social Snap, log in to your WordPress dashboard, navigate to the Plugins menu and click Add New.
+On a new site, buttons for X, ChatGPT and Claude show right away: in a sidebar on your homepage and posts, and below your posts.
 
-In the search field type "Social Snap" and click Search Plugins. Once you’ve found our plugin simply click "Install Now". After the installation has finished, click the "Activate Plugin" button.
+= Upload the plugin yourself =
 
-Navigate to the Social Snap tab at the bottom of your admin menu and click the "Settings" button to begin customizing Social Snap on your website.
+1. Download the zip file from this page.
+2. Go to **Plugins > Add Plugin > Upload Plugin**, choose the file and click **Install Now**.
+3. Click **Activate Plugin**.
 
-Want more features? <a href="https://socialsnap.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion" rel="friend" title="Social Snap">Purchase the full version of Social Snap</a>!
-
-= Manual Installation =
-
-1. Upload the "socialnap" folder to your "/wp-content/plugins" directory or alternatively upload the "socialsnap.zip" file via the "Add New" button in WordPress plugins page.
-2. Activate Social Snap Lite.
-3. Navigate to the Social Snap tab at the bottom of your admin menu and click the "Settings" button to begin customizing Social Snap on your website.
-
-See step-by-step instructions on <a href="https://socialsnap.com/help/getting-started/how-to-install-social-snap-lite-free/" rel="friend">how to install Social Snap Lite plugin</a>.
+Our [installation guide](https://socialsnap.com/help/getting-started/how-to-install-social-snap-lite-free/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion) shows each step.
 
 == Source Code & Build Tools ==
 
@@ -141,130 +110,110 @@ This plugin includes minified/compiled JavaScript and CSS files for performance.
 * **JavaScript source files:** `assets/js/dev/`
 * **SCSS/CSS source files:** `assets/css/dev/`
 
+== External services ==
+
+Your site or your visitors contact these services only in the cases listed here.
+
+**The networks and AI assistants on your share buttons.** When a visitor clicks a button, its site opens with the address of your page, and for some networks the title or your question. Nothing is sent before the click. The terms and privacy policy of that site apply.
+
+**Facebook and SharedCount.com.** When you enter a key for Facebook share counts, your site sends the addresses of your pages and the key to the service that you chose. Facebook: [terms](https://developers.facebook.com/terms/), [privacy policy](https://www.facebook.com/privacy/policy/). SharedCount.com: [terms](https://www.sharedcount.com/terms).
+
+**socialsnap.com.** When you open Social Snap > Addons, your site gets the list of add-ons from us and sends its address and the versions of WordPress and Social Snap. The list is kept for a day. When you subscribe to our newsletter on the About page, your site sends us its address and the email address that you typed. [Terms](https://socialsnap.com/terms-of-service/), [privacy policy](https://socialsnap.com/privacy-policy/).
+
 == Screenshots ==
 
-1. Floating Sidebar settings in Social Snap Settings
-2. Inline Buttons - example 1
-3. Inline Buttons - example 2
-4. Inline Buttons - example 3
-5. On Media Buttons
-6. On Media Buttons - Pinterest Save
-7. Social Share - Manage Networks
-8. Click to Tweet Settings
-9. Import/Export Settings
-10. Social Follow Buttons Settings
-11. Social Snap Insert Element (Shortcode Generator)
-12. Social Snap Share Buttons as Gutenberg Block
-13. Social Snap Click to Tweet as Gutenberg Block
-14. Social Snap Share Via Modal
-15. Social Snap Copy Link Modal
-16. Social Snap Addons - PRO Feature
-17. Just one of many features in Social Snap PRO
+1. Social share buttons in a floating sidebar and above a post
+2. The same post on a phone
+3. The More button opens a window with all 13 share buttons
+4. AI share buttons: ChatGPT, Claude and four more open with a question about your page
+5. Share buttons on an image
+6. A Click to Tweet box
+7. Social follow buttons on an About page
+8. The Social Share block in the editor, with a live preview
+9. Choose your networks, drag them into order and write the question for AI assistants
+10. Settings for Inline Buttons, with a preview for computers and phones
+11. Settings for the Floating Sidebar
 
 == Frequently Asked Questions ==
 
-= Who should use Social Snap? =
+= How do I add social share buttons to WordPress? =
 
-Social Snap is perfect for bloggers, small businesses, large businesses, photographers, designers and basically everyone else. If you have a WordPress website and want a simple way to drive more traffic and increase engagement, then you should use Social Snap.
+Install and activate Social Snap. Buttons for X, ChatGPT and Claude show right away. Then go to **Social Snap > Settings > Social Sharing**, choose your networks in **Manage Networks**, and choose where the buttons go in **Floating Sidebar**, **Inline Buttons** and **On Media**. For buttons in one place only, add the Social Share block or the shortcode `[ss_social_share]`.
 
-= Will Social Snap slow down my website? =
+= Which share buttons are free? =
 
-Absolutely not. Social Snap is carefully built with performance in mind. We have developed it with best practices and modern standards to ensure Social Snap does not affect your site speed!
+Facebook, X, LinkedIn, Mix, ChatGPT, Claude, Perplexity, Google AI, Grok, Mistral, Email, Print and Copy Link. You can also show a Pinterest Save button on your images. Share buttons for WhatsApp, Threads, Bluesky, Pinterest, Reddit, Mastodon, Telegram and 26 more networks and apps are in Social Snap Pro.
 
-= Do I need to have coding skills to use Social Snap? =
+= Does Social Snap slow down my site? =
 
-Absolutely not. Our user-friendly interface and intuitive design make Social Snap very easy to use. We created Social Snap to give EVERYONE access to all the powerful tools they would need to have a successful social media strategy.
+It adds one script and one stylesheet, about 14 KB together when compressed, and only on pages that show something from Social Snap. Other pages load nothing from it. It doesn't use jQuery, and the buttons don't load anything from the networks.
 
-= Which share buttons are supported? =
+= How do the AI share buttons work? =
 
-You can choose from the most popular share buttons, including:
+A visitor clicks ChatGPT, Claude, Perplexity, Google AI, Grok or Mistral, and the assistant opens in a new tab with your question and the address of the page. Social Snap itself sends nothing to these services, and you don't need an account or a key. To change the question, go to **Social Snap > Settings > Social Sharing > Manage Networks**. The assistant can read the page only if it's public.
 
-* Facebook Share Buttons
-* X Share Buttons
-* LinkedIn Share Buttons
-* Email Share
-* Print Button
-* Copy Link Button
+= Can I show share counts? =
 
-Unlock 30+ share buttons, share counters for all networks, URL shortening via Bitly and more awesome features by <a href="https://socialsnap.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion" rel="friend" title="Click here to learn more about Social Snap!">upgrading today</a>.
+For Facebook, yes. Facebook gives its counts only with a key of your own, and [our guide](https://socialsnap.com/help/features/how-to-setup-facebook-share-provider/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion) shows where to get one. Counts for other networks are in Social Snap Pro.
 
-= Are share counters available? =
+= How do I add a Click to Tweet box? =
 
-In Lite version share counter is available for Facebook.
+In the block editor, add the **Click to Tweet** block and type your text. In the classic editor, click **Social Snap** above the text and choose Click to Tweet. Visitors click the box, and X opens with your text ready to post.
 
-Unlock share counters for 30+ networks (including X, LinkedIn) by <a href="https://socialsnap.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion" rel="friend" title="Click here to learn more about Social Snap!">upgrading today</a>.
+= Can I turn the share buttons off on one post? =
 
-= What are the PRO features? How can I get them? =
+Yes. Edit the post, open **Social Snap Options** and turn on **Disable Share Buttons**. Buttons that you added with a block or shortcode stay.
 
-The most popular Social Snap PRO features are:
+= Does it work with the classic editor and my theme? =
 
-* 30+ Share Buttons with Share Counters
-* 5 Social Share Buttons Placement Options including Floating Sidebar Share Buttons, Inline Share Buttons, On Media Share Buttons, Share Hub and Sticky Bar
-* Share Count Recovery
-* Additional Customization Options
-* URL Shortening via Bitly
-* Top Performing Posts Widget
-* Integrated Statistics and Analytics
-* Integrated Page View Counter
-* 40+ Social Follow Buttons with Fan Counters
-* Automatic Updates
-* Premium Support
-* Social Meta Tags including Open Graph and Twitter Cards
-* **Social Snap Addons** including: 
-	* **Social Login** - Allow users to login to your website through their favorite social media<br />
-	* **Social Auto-Poster** - Automatically post your content to social networks when you publish new posts or pages<br />
-	* **Boost Old Posts** - Bring your old posts to life by automatically posting them on social networks<br />
-	* **Social Content Locker** - Ask visitors to share your page in order to access the content
+Yes. In the classic editor, the **Social Snap** button above the text adds share buttons, follow buttons and Click to Tweet boxes. In a theme, use a shortcode, for example `[ss_social_share]`.
 
-<a href="https://socialsnap.com/features/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion">View all features.</a>
+= What does Social Snap store about my visitors? =
 
-You can get access to additional features, addons and premium support by <a href="https://socialsnap.com/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion" rel="friend" title="Click here to learn more about Social Snap!">upgrading today</a>. Purchasing a Pro license gets you access to the full version of Social Snap, automatic updates, priority support, and all Social Snap Addons!
-
-= Which social share buttons are included in Social Snap PRO? =
-
-* Facebook Share
-* X Share
-* LinkedIn Share
-* Pinterest Share
-* Bluesky Share
-* Tumblr Share
-* Skype Share
-* Buffer Share
-* Pocket Share
-* VKontakte Share
-* Xing Share
-* Reddit Share
-* Flipboard Share
-* MySpace Share
-* Delicious Share
-* Amazon
-* Digg Share
-* Evernote
-* Blogger
-* LiveJournal
-* Baidu
-* NewsVine
-* Yummly Share
-* Yahoo
-* WhatsApp Share
-* Viber Share
-* Telegram Share
-* SMS
-* Facebook Messenger Share
-* Like Button
-* Email Share
-* Print Button
-* Copy Link Button
-
-<a href="https://socialsnap.com/features/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion">View all features.</a>
+When a visitor clicks a share button or a Click to Tweet box, your site saves the click with their IP address in its own database, so that it's counted once. To stop saving IP addresses, go to **Social Snap > Settings > Advanced > GDPR Compliance** and turn on **Don't Store IP Addresses**. The free plugin sets no cookies for visitors.
 
 = Can I translate Social Snap? =
 
-Yes, Social Snap has full translation and localization support via the "socialsnap" textdomain. All .mo and .po translation files should go into the languages folder in the base of the plugin.
+Yes. You can [help translate it on WordPress.org](https://translate.wordpress.org/projects/wp-plugins/socialsnap/), and your site then gets the translation with its updates.
 
-If Social Snap is not available in your language, yet, you can <a href="https://translate.wordpress.org/projects/wp-plugins/socialsnap">help translate it</a>.
+= Where can I get help? =
+
+Read [our docs](https://socialsnap.com/docs/?utm_source=wprepo&utm_medium=link&utm_campaign=liteversion), or ask in the [support forum](https://wordpress.org/support/plugin/socialsnap/).
 
 == Changelog ==
+
+= 1.7 =
+- Added: Share buttons for AI assistants: ChatGPT, Claude, Perplexity, Google AI, Grok and Mistral. A click opens the assistant with a question about your page. They are also in the window that the + button opens.
+- Added: Write your own question for the AI assistants in Social Sharing, Manage Networks.
+- Fixed: The colors of the networks in the Add Networks window of the settings page.
+- Improved: A click next to the Share via window closes it.
+- Improved: The Share via window works with the keyboard: Tab stays in the window, the arrow keys go through the networks, and an outline shows where you are. Screen readers know that it is a window, and its X has a name.
+- Fixed: Screen readers now say "More Networks" at the + button.
+- Fixed: On Media buttons no longer change the size or the place of your images, and nothing on the page moves when they load. Images could be stretched, lose their crop in galleries, or disappear in a Media & Text block.
+- Fixed: On Media buttons show on images that load late, and no longer split the paragraph that an image is in.
+- Fixed: Our Save button makes room for the one of Pinterest's browser extension. They were on top of each other.
+- Fixed: Options that come with an update start with the value that the settings page shows.
+- Fixed: Automatic excerpts and descriptions for search engines no longer end with the names of the share buttons, and keep the space between two paragraphs.
+- Improved: Checkboxes on the settings page are in two columns, and the question marks line up with their texts.
+- Added: Switch the preview on the settings page between computer and phone. It says so when your buttons are hidden there.
+- Fixed: The area behind the icon of slanted buttons is slanted again.
+- Improved: The settings are easier to understand. Names and help texts are shorter, options that belong together are next to each other, and options that would do nothing are hidden.
+- Improved: The Addons page says what to do when its list can't be loaded.
+- Improved: The preview of the follow buttons also shows in Social Followers, Manage Networks. A network appears in it as soon as you set it up.
+- Fixed: The preview of the follow buttons asked to set up a network when there already was one.
+- Fixed: Help texts at the edge of the settings page are no longer cut off.
+- Fixed: In Safari, closed parts of the settings page could show on top of the window that you had open.
+- Improved: The Tab key no longer goes through the closed parts of the settings page.
+- Fixed: The Share via window always shares the page itself. With some themes it shared another post that the page listed.
+- Fixed: Lists of questions and similar elements no longer get share buttons in every answer. The post itself keeps its buttons.
+- Fixed: Pictures that aren't in your media library, such as those on another server, are pinned with the post's title. Before, all the text of the page was sent as the description.
+- Fixed: The Bluesky icon no longer fills the page for a moment while the page loads.
+- Fixed: The Share via window shows above the header of every theme.
+- Improved: Floating buttons don't show in the editors of WPBakery, Elementor, Divi and other page builders, where they covered the editor's buttons.
+- Improved: Follow buttons show no number instead of "0 Followers" while there is none to show.
+- Improved: When you set up a follow button, the settings say if its number of followers updates by itself or if you enter it.
+- Fixed: You can enter your number of followers on Pinterest by hand. Pinterest stopped showing it to other sites, so the button always said 0.
+- Changed: New sites start with buttons for X, ChatGPT and Claude. Sites that already use Social Snap keep their buttons.
 
 = 1.6 =
 - Security: Text saved for Click to Tweet, share and follow blocks can no longer run other shortcodes.
@@ -307,4 +256,9 @@ If Social Snap is not available in your language, yet, you can <a href="https://
 - Fixed: Deprecated notices
 - Improved: Security
 
-[See changelog for all versions](http://plugins.svn.wordpress.org/socialsnap/trunk/changelog.txt).
+[See changelog for all versions](https://plugins.svn.wordpress.org/socialsnap/trunk/changelog.txt).
+
+== Upgrade Notice ==
+
+= 1.7 =
+New share buttons for ChatGPT, Claude, Perplexity, Google AI, Grok and Mistral. On Media buttons no longer change your images, and the share window works with the keyboard. The buttons you already show stay the same.

@@ -235,12 +235,17 @@ class SocialSnap_Social_Follow {
 		if ( $a['total_followers'] || is_admin() ) {
 
 			$total_followers = $this->get_total_followers( $a['networks'] );
-			?>
+
+			if ( $total_followers || is_admin() ) {
+				?>
 
 			<h4 class="ss-follow-total-counter">
 				<strong><?php echo esc_html( socialsnap_format_number( $total_followers ) ); ?></strong> <?php echo esc_html( _n( 'Follower', 'Followers', $total_followers, 'socialsnap' ) ); ?>
 			</h4>
-		<?php } ?>
+				<?php
+			}
+		}
+		?>
 
 		<div class="<?php echo esc_attr( $class ); ?>">
 
@@ -254,18 +259,11 @@ class SocialSnap_Social_Follow {
 				$network_url = isset( $network_settings['profile'], $network_settings['profile']['url'] ) ? $network_settings['profile']['url'] : '#';
 				$network_url = is_admin() ? '#' : $network_url;
 
-				$additional_data = '';
-
 				$is_automatic = in_array( $network_id, (array) $this->automatic_networks, true );
-
-				if ( apply_filters( 'socialsnap_automatic_follow_count', $is_automatic, $network_id ) ) {
-					$additional_data .= ' data-automatic="true"';
-				}
-
-				$additional_data .= ' data-ss-sf-network-id="' . esc_attr( $network_id ) . '"';
+				$is_automatic = apply_filters( 'socialsnap_automatic_follow_count', $is_automatic, $network_id );
 				?>
 
-				<div class="ss-follow-column"<?php echo esc_html( $additional_data ); ?>>
+				<div class="ss-follow-column"<?php echo $is_automatic ? ' data-automatic="true"' : ''; ?> data-ss-sf-network-id="<?php echo esc_attr( $network_id ); ?>">
 					<a href="<?php echo esc_url( $network_url ); ?>" class="ss-follow-network ss-<?php echo esc_attr( $network_id ); ?>-color" rel="nofollow noopener" aria-label="<?php echo esc_attr( $network_id ); ?>" target="_blank">
 						<span class="ss-follow-icon"><?php echo socialsnap()->icons->get_svg( $network_id ); // phpcs:ignore ?></span>
 
@@ -277,9 +275,12 @@ class SocialSnap_Social_Follow {
 						if ( $a['button_followers'] || is_admin() ) {
 
 							$count = (int) $this->get_follow_count( $network_id );
+
+							// Nothing instead of "0 Followers" while there is no number. The script shows it if the network gives one.
+							$hidden = ! $count && ! is_admin();
 							?>
 
-							<span class="ss-follow-network-count">
+							<span class="ss-follow-network-count"<?php echo $hidden ? ' style="display:none"' : ''; ?>>
 								<span class="ss-follow-network-count-number"><?php echo esc_html( socialsnap_format_number( $count ) ); ?></span>
 								<span class="ss-follow-network-count-label"><?php echo esc_html( apply_filters( 'socialsnap_follower_count_label', _n( 'Follower', 'Followers', $count, 'socialsnap' ), $count, $network_id ) ); ?></span>
 							</span>
@@ -351,7 +352,9 @@ class SocialSnap_Social_Follow {
 				if ( $c ) {
 					$cache = $c;
 				} else {
-					$cache = 0;
+
+					// Fallback to manual followers as last resort.
+					$cache = isset( $network_settings['manual_followers'] ) ? (int) $network_settings['manual_followers'] : 0;
 				}
 			}
 
@@ -360,6 +363,11 @@ class SocialSnap_Social_Follow {
 
 			// Get manual count.
 			$count = isset( $network_settings['manual_followers'] ) ? $network_settings['manual_followers'] : false;
+
+			// The last number that Pinterest gave, until the owner enters one.
+			if ( 'pinterest' === $network && ! $count ) {
+				$count = get_option( 'socialsnap_follow_count_pinterest_' . $network_settings['profile']['username'], $count );
+			}
 
 			if ( $count != $cache && ! is_admin() ) {
 
@@ -464,30 +472,7 @@ class SocialSnap_Social_Follow {
 	 */
 	public function get_automatic_follow_count( $network, $data ) {
 
-		$count = false;
-
-		// Pinterest followers.
-		if ( 'pinterest' == $network ) {
-
-			if ( ! isset( $data['profile']['username'] ) || ! $data['profile']['username'] ) {
-				return;
-			}
-
-			$count     = false;
-			$url       = sprintf( 'https://www.pinterest.com/%1$s/', $data['profile']['username'] );
-			$timeout   = ini_set( 'default_socket_timeout', '10' ); // phpcs:ignore
-			$meta_tags = get_meta_tags( esc_url( $url ) );
-
-			if ( false !== $timeout ) {
-				ini_set( 'default_socket_timeout', $timeout ); // phpcs:ignore
-			}
-
-			if ( is_array( $meta_tags ) && isset( $meta_tags['pinterestapp:followers'] ) ) {
-				$count = (int) $meta_tags['pinterestapp:followers'];
-			}
-		}
-
-		return apply_filters( 'socialsnap_social_follow_count_automatic', $count, $network, $data );
+		return apply_filters( 'socialsnap_social_follow_count_automatic', false, $network, $data );
 	}
 
 	/**
@@ -536,19 +521,45 @@ class SocialSnap_Social_Follow {
 	 * @since 1.0.0
 	 */
 	public function preview_settings() {
+
+		add_filter( 'socialsnap_filter_social_follow_networks', array( $this, 'preview_networks' ), 99 );
+		$buttons = do_shortcode( '[ss_social_follow]' );
+		remove_filter( 'socialsnap_filter_social_follow_networks', array( $this, 'preview_networks' ), 99 );
 		?>
 
 		<div class="ss-preview-screen ss-preview-social_follow">
 			<div class="ss-follow-preview-shortcode">
 
 				<div class="ss-follow-configure-note">
-					<?php esc_html_e( 'Please configure at least one network to show a preview.', 'socialsnap' ); ?>
+					<?php esc_html_e( 'To see your follow buttons here, set up a network in Manage Networks.', 'socialsnap' ); ?>
 				</div>
 
-				<?php echo wp_kses( do_shortcode( '[ss_social_follow]' ), socialsnap_get_allowed_html_tags( 'post' ) ); ?>
+				<?php echo wp_kses( $buttons, socialsnap_get_allowed_html_tags( 'post' ) ); ?>
 			</div>
 		</div>
 		<?php
+	}
+
+	/**
+	 * The preview has a button for every network, in the order of Manage Networks. The settings hide
+	 * those that aren't set up, and show them as soon as they are.
+	 *
+	 * @since 1.7
+	 * @param array $networks Saved networks.
+	 * @return array
+	 */
+	public function preview_networks( $networks ) {
+
+		$networks = is_array( $networks ) ? $networks : array();
+
+		foreach ( array_keys( socialsnap_get_social_follow_networks() ) as $id ) {
+			if ( ! isset( $networks[ $id ] ) ) {
+				/* translators: %1$s is network name */
+				$networks[ $id ] = array( 'label' => sprintf( __( 'Follow us on %1$s', 'socialsnap' ), socialsnap_get_network_name( $id ) ) );
+			}
+		}
+
+		return $networks;
 	}
 
 	/**

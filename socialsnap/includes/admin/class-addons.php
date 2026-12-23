@@ -79,7 +79,17 @@ class SocialSnap_Addons extends SocialSnap_Admin_Page {
 			<?php if ( empty( $this->addons ) ) { ?>
 
 				<div class="error notice">
-					<p><?php esc_html_e( 'There was an issue retrieving the addons for this site. Please click on the button above the refresh the addons data.', 'socialsnap' ); ?></p>
+					<p>
+						<?php
+						esc_html_e( 'We couldn\'t load the list of addons from socialsnap.com. The addons you\'ve already installed keep working.', 'socialsnap' );
+						echo ' ';
+						if ( socialsnap()->pro ) {
+							esc_html_e( 'Click Refresh Addons to try again. If you keep seeing this, ask your host whether your site can connect to socialsnap.com.', 'socialsnap' );
+						} else {
+							esc_html_e( 'Come back in 10 minutes to try again.', 'socialsnap' );
+						}
+						?>
+					</p>
 				</div>
 
 				<?php
@@ -309,7 +319,7 @@ class SocialSnap_Addons extends SocialSnap_Admin_Page {
 
 		if ( ! socialsnap()->pro ) {
 
-			$message = '<p><strong>' . esc_html__( 'Social Snap Addons are a PRO feature.', 'socialsnap' ) . '</strong>' . esc_html__( 'Please upgrade to Social Snap PRO plan to unlock Addons and more awesome features.', 'socialsnap' ) . '<br/><a href="' . socialsnap_upgrade_link() . '" class="ss-button ss-small-button ss-upgrade-button" target="_blank">' . esc_html( apply_filters( 'socialsnap_upgrade_button_text', __( 'Upgrade Now', 'socialsnap' ) ) ) . '</a></p>';
+			$message = '<p><strong>' . esc_html__( 'Social Snap Addons are a PRO feature.', 'socialsnap' ) . '</strong> ' . esc_html__( 'Please upgrade to Social Snap PRO plan to unlock Addons and more awesome features.', 'socialsnap' ) . '<br/><a href="' . socialsnap_upgrade_link() . '" class="ss-button ss-small-button ss-upgrade-button" target="_blank">' . esc_html( apply_filters( 'socialsnap_upgrade_button_text', __( 'Upgrade Now', 'socialsnap' ) ) ) . '</a></p>';
 
 			socialsnap_print_notice(
 				array(

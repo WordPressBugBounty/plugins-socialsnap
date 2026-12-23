@@ -189,6 +189,11 @@
 			border-radius: 0;
 		}
 
+		// Or the text runs under the arrow
+		select {
+			padding-inline-end: 32px;
+		}
+
 		textarea {
 			height: 110px;
 		}

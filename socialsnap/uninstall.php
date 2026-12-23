@@ -30,6 +30,7 @@ function socialsnap_uninstall() {
 
 	/** Delete all the Plugin Options */
 	delete_option( 'socialsnap_settings' );
+	delete_option( 'socialsnap_settings_version' );
 	delete_option( 'socialsnap_version' );
 	delete_option( 'socialsnap_activated' );
 	delete_option( 'socialsnap_bitly_access_token' );

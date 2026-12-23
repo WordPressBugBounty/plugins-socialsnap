@@ -103,12 +103,16 @@ ul#adminmenu a.wp-has-current-submenu:after, ul#adminmenu>li.current>a.current:a
 .ss-hide-parent-menu {
 	#ss-left-panel ul.ss-parent-menu.ss-open {
 		transform: translateX(-100%);
+		visibility: hidden;
+		transition: transform .2s, visibility 0s .2s;
 	}
 }
 
 .ss-hide-grandparent-menu {
 	#ss-left-panel ul.ss-grandparent-menu {
 		transform: translateX(-100%);
+		visibility: hidden;
+		transition: transform .2s, visibility 0s .2s;
 	}
 }
 
@@ -128,8 +132,11 @@ ul#adminmenu a.wp-has-current-submenu:after, ul#adminmenu>li.current>a.current:a
 		}
 	}
 
+	// Closed lists wait next to the panel, which cuts them off. Safari can show them anyway, on top
+	// of the open window, so they are hidden too. That also keeps the Tab key out of them.
 	& > ul {
-		transition: transform .2s;
+		transition: transform .2s, visibility 0s .2s;
+		visibility: hidden;
 		position: absolute;
 		top: 0;
 		bottom: 61px;
@@ -142,6 +149,8 @@ ul#adminmenu a.wp-has-current-submenu:after, ul#adminmenu>li.current>a.current:a
 
 		&.ss-grandparent-menu {
 			transform: translateX(0);
+			visibility: visible;
+			transition: transform .2s;
 
 			.ss-customize-info {
 				margin-bottom: 13px;
@@ -177,6 +186,8 @@ ul#adminmenu a.wp-has-current-submenu:after, ul#adminmenu>li.current>a.current:a
 		&.ss-parent-menu.ss-open,
 		&.ss-open {
 			transform: translateX(0);
+			visibility: visible;
+			transition: transform .2s;
 		}
 	}
 
@@ -400,11 +411,20 @@ ul#adminmenu a.wp-has-current-submenu:after, ul#adminmenu>li.current>a.current:a
 			font-weight: 300;
 			line-height: 1.5;
 			white-space: normal;
+			margin-left: var(--ss-tooltip-shift, 0); // See keepTooltipsInside()
+		}
+
+		.ss-tooltip-below:after {
+			transform: translateX(-50%);
 		}
 	}
 
-	#ss_ss_inline_content_full_content_wrapper .ss-tooltip:after {
-		left: auto;
+	.ss-tooltip-below:after {
+		top: calc(100% + 7px);
+	}
+
+	.ss-ss-actions .ss-tooltip-below:after {
+		transform: none;
 	}
 
 	.ss-toggle-element {
@@ -577,12 +597,119 @@ ul#adminmenu a.wp-has-current-submenu:after, ul#adminmenu>li.current>a.current:a
 			color: #fff;
 			padding: 12px 25px;
 			justify-content: center;
+			flex-shrink: 0;
+			white-space: nowrap;
 			font-weight: 600;
 			border: 1px solid rgba(0,0,0,0.1);
 
 			&:hover {
 				background-color: $upgrade_color_hover;
 			}
+		}
+	}
+
+	// Computer or phone. Content Locker has the same switch above its preview.
+	.ss-preview-devices {
+		display: flex;
+		gap: 4px;
+		padding: 3px;
+		border-radius: 4px;
+		background: #dfe3e6;
+
+		button {
+			padding: 5px 14px;
+			border: 0;
+			border-radius: 3px;
+			background: none;
+			color: #50575e;
+			font-size: 13px;
+			line-height: 20px;
+			cursor: pointer;
+
+			&[aria-pressed="true"] {
+				background: #fff;
+				color: #1d2327;
+				box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+			}
+
+			&:focus-visible {
+				outline: 2px solid #4a6bbf;
+				outline-offset: 1px;
+			}
+		}
+	}
+
+	.ss-preview-bar {
+		position: absolute;
+		top: 14px;
+		left: 50%;
+		display: none;
+		transform: translateX(-50%);
+	}
+
+	.ss-preview-note {
+		position: absolute;
+		left: calc(100% + 12px);
+		top: 50%;
+		width: max-content;
+		transform: translateY(-50%);
+		color: #50575e;
+		font-size: 13px;
+		line-height: 18px;
+	}
+
+	// The preview is a page in a frame then.
+	&.ss-with-devices {
+		.ss-preview-bar {
+			display: block;
+		}
+
+		> .ss-live-preview-placeholder,
+		.ss-preview-screen.ss-visible-preview {
+			inset: 64px 0 85px;
+			box-sizing: border-box;
+			width: min(100% - 48px, 1120px);
+			margin-inline: auto;
+			border-radius: 6px;
+			transition: width 300ms cubic-bezier(0.77, 0, 0.175, 1);
+		}
+
+		> .ss-live-preview-placeholder {
+			overflow: hidden;
+			background: #fff;
+			box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.08);
+		}
+
+		.ss-preview-screen .ss-live-preview-placeholder {
+			bottom: 0;
+		}
+
+		.ss-preview-social_share_on_media,
+		.ss-preview-ctt {
+			padding: 20px;
+		}
+
+		&.ss-dark-preview > .ss-live-preview-placeholder {
+			background: #60676d;
+		}
+	}
+
+	&.ss-with-devices.ss-phone-preview {
+		> .ss-live-preview-placeholder,
+		.ss-preview-screen.ss-visible-preview {
+			width: min(100% - 48px, 390px);
+		}
+
+		.ss-hide-on-desktop {
+			display: inline-block !important;
+		}
+
+		#ss-sticky-bar.ss-hide-on-desktop {
+			display: flex !important;
+		}
+
+		.ss-hide-on-mobile {
+			display: none !important;
 		}
 	}
 
@@ -630,7 +757,47 @@ ul#adminmenu a.wp-has-current-submenu:after, ul#adminmenu>li.current>a.current:a
 				max-width: 700px;
 				max-height: 100%;
 			}
-		}		
+		}
+
+		// The toolbar sits on the selected text, as it does on the site.
+		.ss-highlighted-text {
+			margin: 1.4rem 0;
+			font-size: 20px;
+			line-height: 1.5;
+
+			mark {
+				position: relative;
+				display: inline-block;
+				padding: 2px 4px;
+				margin-left: -4px;
+				color: #32373c;
+				background: #b3d4fc;
+				transition: background-color 0.15s ease;
+			}
+		}
+
+		&.ss-off .ss-highlighted-text mark {
+			background-color: transparent;
+		}
+
+		#ss-highlight-share {
+			top: auto;
+			bottom: calc(100% + 10px);
+			left: 50%;
+			translate: -50% 0;
+			width: max-content;
+			max-width: 100%;
+			line-height: 1;
+
+			ul {
+				width: auto;
+				max-width: 462px;
+			}
+
+			li[hidden] {
+				display: none;
+			}
+		}
 	}
 
 	#ss-share-hub,
@@ -660,7 +827,14 @@ ul#adminmenu a.wp-has-current-submenu:after, ul#adminmenu>li.current>a.current:a
 		color: #323232;
 	}
 
-	.ss-follow-configure-note {
+	.ss-follow-configure-note,
+	.ss-follow-column[hidden],
+	.ss-follow-empty :is(.ss-follow-total-counter, .ss-follow-wrapper) {
+		display: none !important;
+	}
+
+	.ss-follow-empty .ss-follow-configure-note {
+		display: block !important;
 		text-align: center;
 	}
 }
@@ -669,6 +843,13 @@ ul#adminmenu a.wp-has-current-submenu:after, ul#adminmenu>li.current>a.current:a
 /*****************************************/
 /* Media Queries
 /*****************************************/
+
+@media (prefers-reduced-motion: reduce) {
+	#ss-right-panel.ss-with-devices > .ss-live-preview-placeholder,
+	#ss-right-panel.ss-with-devices .ss-preview-screen.ss-visible-preview {
+		transition: none;
+	}
+}
 
 @media screen and (max-width: 1023px) {
 
@@ -716,6 +897,15 @@ ul#adminmenu a.wp-has-current-submenu:after, ul#adminmenu>li.current>a.current:a
 		bottom: 0;
 	}
 
+	#ss-right-panel.ss-with-devices > .ss-live-preview-placeholder,
+	#ss-right-panel.ss-with-devices .ss-preview-screen.ss-visible-preview {
+		bottom: 24px;
+	}
+
+	#ss-right-panel .ss-preview-note {
+		width: 80px;
+	}
+
 	#ss-right-panel .ss-add-networks-popup .ss-popup-network {
 		width: 50%;
 	}
@@ -739,7 +929,7 @@ ul#adminmenu a.wp-has-current-submenu:after, ul#adminmenu>li.current>a.current:a
 	}
 
 	#ss-right-panel {
-		z-index: 10;
+		z-index: 101; // Its windows cover the header with the logo.
 		left: 100%;
 		padding: 0;
 

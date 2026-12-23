@@ -43,8 +43,8 @@ class SocialSnap_Field_note {
 	public function render() {
 		ob_start();
 		?>
-		<div id="<?php echo esc_attr( $this->id ); ?>_wrapper" class="ss-field-wrapper ss-field-spacing ss-clearfix">
-			<div class="ss-note"<?php SocialSnap_Fields::dependency_builder( $this->dependency ); ?>>
+		<div id="<?php echo esc_attr( $this->id ); ?>_wrapper" class="ss-field-wrapper ss-field-spacing ss-clearfix"<?php SocialSnap_Fields::dependency_builder( $this->dependency ); ?>>
+			<div class="ss-note">
 				<strong><?php echo wp_kses_post( $this->name ); ?></strong>
 				<em><?php echo wp_kses_post( $this->description ); ?></em>
 			</div>

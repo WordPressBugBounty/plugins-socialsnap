@@ -90,10 +90,19 @@ class SocialSnap_Settings extends SocialSnap_Admin_Page {
 		// Check what page we are on.
 		$page = isset( $_GET['page'] ) ? $_GET['page'] : '';
 
+		// A new version or license brings settings that aren't stored yet.
+		$edition = socialsnap()->version . ( socialsnap()->pro ? '-pro' : '' );
+		$is_new  = get_option( 'socialsnap_settings_version' ) !== $edition;
+
 		// Initialize settings. The list of all fields is needed on the settings
 		// page, or to store the default values.
-		if ( 'socialsnap-settings' === $page || ! is_array( get_option( SOCIALSNAP_SETTINGS ) ) ) {
+		if ( 'socialsnap-settings' === $page || $is_new || ! is_array( get_option( SOCIALSNAP_SETTINGS ) ) ) {
 			$this->initialize_settings();
+		}
+
+		if ( $is_new && is_array( $this->settings ) ) {
+			$this->add_missing_settings();
+			update_option( 'socialsnap_settings_version', $edition );
 		}
 
 		// Only load if we are actually on the settings page.
@@ -176,6 +185,24 @@ class SocialSnap_Settings extends SocialSnap_Admin_Page {
 
 
 	/**
+	 * Store the default of each setting that was never saved. The settings page shows the default,
+	 * so without this a switch looks on while the site has it off. One that was turned off is
+	 * saved as an empty value, and stays off.
+	 *
+	 * @since 1.7
+	 */
+	private function add_missing_settings() {
+
+		$saved    = (array) get_option( SOCIALSNAP_SETTINGS );
+		$defaults = $this->get_default_settings( new ArrayIterator( $this->settings ) );
+		$settings = $saved + apply_filters( 'socialsnap_default_settings', $defaults );
+
+		if ( $settings !== $saved && update_option( SOCIALSNAP_SETTINGS, $settings ) ) {
+			socialsnap()->settings = get_option( SOCIALSNAP_SETTINGS );
+		}
+	}
+
+	/**
 	 * Generate array of settings with default values.
 	 *
 	 * @since 1.0.0
@@ -245,6 +272,10 @@ class SocialSnap_Settings extends SocialSnap_Admin_Page {
 
 		if ( ! empty( $data ) ) {
 
+			if ( is_array( $data ) ) {
+				$data = $this->keep_hidden_settings( $data );
+			}
+
 			// Try to update the options in the database,
 			if ( update_option( SOCIALSNAP_SETTINGS, $data ) ) {
 				wp_send_json_success(
@@ -266,6 +297,75 @@ class SocialSnap_Settings extends SocialSnap_Admin_Page {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Add the saved settings that the page can't show, so saving doesn't delete them: those of
+	 * the paid version when the license isn't active, and those of add-ons that are off.
+	 *
+	 * @since 1.7
+	 * @param array $data Settings from the form. A switch that is off is there, empty.
+	 * @return array
+	 */
+	private function keep_hidden_settings( $data ) {
+
+		$saved = get_option( SOCIALSNAP_SETTINGS );
+
+		if ( ! is_array( $saved ) ) {
+			return $data;
+		}
+
+		$stored = $saved;
+		$fields = $this->get_fields( require SOCIALSNAP_PLUGIN_DIR . 'includes/admin/settings/config-settings.php' );
+
+		foreach ( $fields as $id => $field ) {
+			if ( empty( $field['pro'] ) || socialsnap()->pro ) {
+				unset( $saved[ $id ] );
+			}
+		}
+
+		// Networks of the paid version stay in the lists, after the visible ones.
+		if ( ! socialsnap()->pro ) {
+			$lists = array(
+				'ss_social_share_networks'          => socialsnap_get_social_share_networks() + socialsnap_get_retired_share_networks(),
+				'ss_social_follow_connect_networks' => socialsnap_get_social_follow_networks(),
+			);
+
+			foreach ( $lists as $list => $visible ) {
+				$before = isset( $stored[ $list ] ) ? $stored[ $list ] : array();
+				$hidden = is_array( $before ) ? array_diff_key( $before, $visible, array( 'order' => '' ) ) : array();
+
+				if ( $hidden ) {
+					$data[ $list ]          = isset( $data[ $list ] ) && is_array( $data[ $list ] ) ? $data[ $list ] + $hidden : $hidden;
+					$order                  = isset( $data[ $list ]['order'] ) ? array_filter( explode( ';', $data[ $list ]['order'] ) ) : array();
+					$data[ $list ]['order'] = implode( ';', array_unique( array_merge( $order, array_keys( $hidden ) ) ) );
+				}
+			}
+		}
+
+		return $data + $saved;
+	}
+
+	/**
+	 * All fields of the settings page, without their groups.
+	 *
+	 * @since 1.7
+	 * @param array $items Groups and fields.
+	 * @return array Fields by ID.
+	 */
+	private function get_fields( $items ) {
+
+		$fields = array();
+
+		foreach ( (array) $items as $item ) {
+			if ( isset( $item['fields'] ) ) {
+				$fields += $this->get_fields( $item['fields'] );
+			} elseif ( isset( $item['id'] ) ) {
+				$fields[ $item['id'] ] = $item;
+			}
+		}
+
+		return $fields;
 	}
 
 	/**
@@ -432,6 +532,10 @@ class SocialSnap_Settings extends SocialSnap_Admin_Page {
 			return;
 		}
 
+		// The previews ask for the style of the website. It's part of the style below, and
+		// a second copy at the end of the page would override the colors of the previews.
+		wp_register_style( 'socialsnap-styles', false, array(), SOCIALSNAP_VERSION );
+
 		wp_enqueue_style(
 			'socialsnap-admin-settings',
 			SOCIALSNAP_PLUGIN_URL . 'assets/css/admin-settings.css',
@@ -502,7 +606,7 @@ class SocialSnap_Settings extends SocialSnap_Admin_Page {
 			__( 'Bring your old posts to life by automatically posting them on your social media.', 'socialsnap' ),
 			__( 'Completely automate posting on social media whenever you publish a new article.', 'socialsnap' ),
 			__( 'Allow your users to log into your website through their favorite social networks.', 'socialsnap' ),
-			__( 'Unlock 30+ share providers, share counters for all providers, URL shortening and more awesome features!', 'socialsnap' ),
+			__( 'Social Snap Pro adds 35 more share buttons, share counts for more networks and short links.', 'socialsnap' ),
 		);
 
 		$facts = apply_filters( 'socialsnap_facts', $facts );
@@ -794,6 +898,14 @@ class SocialSnap_Settings extends SocialSnap_Admin_Page {
 						</div>
 
 					</div><!-- END .ss-live-preview-placeholder -->
+
+					<div class="ss-preview-bar">
+						<div class="ss-preview-devices" role="group" aria-label="<?php esc_attr_e( 'Live Preview', 'socialsnap' ); ?>">
+							<button type="button" data-device="computer" aria-pressed="true"><?php esc_html_e( 'Computer', 'socialsnap' ); ?></button>
+							<button type="button" data-device="phone" aria-pressed="false"><?php esc_html_e( 'Phone', 'socialsnap' ); ?></button>
+						</div>
+						<span class="ss-preview-note" role="status" data-computer="<?php esc_attr_e( 'Hidden on computers', 'socialsnap' ); ?>" data-phone="<?php esc_attr_e( 'Hidden on phones', 'socialsnap' ); ?>"></span>
+					</div><!-- END .ss-preview-bar -->
 
 					<?php do_action( 'socialsnap_live_preview' ); ?>
 

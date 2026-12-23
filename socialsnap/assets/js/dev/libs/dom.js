@@ -370,7 +370,8 @@ window.socialsnapDom = ( function() {
 			} );
 		}
 
-		// Lets the user drag the elements into another order. onChange gets the old and the new position.
+		// Lets the user drag the elements of a list or a grid into another order. onChange gets the old and
+		// the new position.
 		sortable( onChange ) {
 			return this.each( ( i, list ) => {
 				let row, from;
@@ -405,8 +406,10 @@ window.socialsnapDom = ( function() {
 					if ( ! over || over === row || ! over.matches( "[data-id]" ) ) {
 						return;
 					}
+					// In a grid, the element takes the place of the one under the pointer.
 					const { top, height } = over.getBoundingClientRect();
-					const before = event.clientY < top + height / 2;
+					const isGrid = getComputedStyle( list ).display === "grid";
+					const before = isGrid ? [ ...list.children ].indexOf( over ) < position() : event.clientY < top + height / 2;
 					if ( before ? over.previousElementSibling !== row : over.nextElementSibling !== row ) {
 						over[ before ? "before" : "after" ]( row );
 					}

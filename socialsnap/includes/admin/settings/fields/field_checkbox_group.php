@@ -25,6 +25,7 @@ class SocialSnap_Field_checkbox_group {
 	public $options;
 	public $dependency;
 	public $source;
+	public $sortable;
 
 	/**
 	 * Primary class constructor.
@@ -41,6 +42,7 @@ class SocialSnap_Field_checkbox_group {
 		$this->options     = isset( $value['options'] ) ? $value['options'] : '';
 		$this->dependency  = isset( $value['dependency'] ) ? $value['dependency'] : '';
 		$this->source      = isset( $value['source'] ) ? $value['source'] : '';
+		$this->sortable    = ! empty( $value['sortable'] );
 	}
 
 	/**
@@ -107,6 +109,11 @@ class SocialSnap_Field_checkbox_group {
 			}
 		}
 
+		// The saved order comes first, then what is new since.
+		if ( $this->sortable && is_array( $values ) ) {
+			$this->options = array_merge( array_intersect_key( $values, $this->options ), $this->options );
+		}
+
 		ob_start();
 		?>
 		<div id="<?php echo esc_attr( $this->id ); ?>_wrapper" class="ss-field-wrapper ss-field-spacing ss-clearfix"<?php SocialSnap_Fields::dependency_builder( $this->dependency ); ?>>
@@ -122,7 +129,7 @@ class SocialSnap_Field_checkbox_group {
 			<div class="ss-field-element ss-clearfix">
 				<?php if ( is_array( $this->options ) && ! empty( $this->options ) ) { ?>
 
-					<div class="ss-checkbox-group">
+					<div class="ss-checkbox-group ss-checkbox-columns<?php echo $this->sortable ? ' ss-sortable-checkboxes' : ''; ?>">
 					<?php
 					foreach ( $this->options as $id => $settings ) {
 
@@ -134,7 +141,10 @@ class SocialSnap_Field_checkbox_group {
 							$values[ $id ] = 'on';
 						}
 						?>
-							<span class="ss-checkbox">
+							<span class="ss-checkbox"<?php echo $this->sortable ? ' data-id="' . esc_attr( $id ) . '"' : ''; ?>>
+								<?php if ( $this->sortable ) { // Saves the place of those that are off too. ?>
+									<input type="hidden" name="<?php echo esc_attr( $this->id ); ?>[<?php echo esc_attr( $id ); ?>]" value="" />
+								<?php } ?>
 								<input type="checkbox" id="ss-sl-<?php echo esc_attr( $this->id ); ?>-<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $this->id ); ?>[<?php echo esc_attr( $id ); ?>]" <?php checked( 'on', $values[ $id ], true ); ?>/>
 								<label for="ss-sl-<?php echo esc_attr( $this->id ); ?>-<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $settings['title'] ); ?></label>
 
@@ -142,6 +152,9 @@ class SocialSnap_Field_checkbox_group {
 									<span class="ss-additional-info ss-tooltip" data-title="<?php echo esc_attr( $settings['desc'] ); ?>">?</span>
 								<?php } ?>
 
+								<?php if ( $this->sortable ) { ?>
+									<i class="ss-drag-handle" aria-hidden="true"></i>
+								<?php } ?>
 							</span>
 						<?php
 					}

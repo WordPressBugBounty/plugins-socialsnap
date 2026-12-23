@@ -263,15 +263,22 @@ class SocialSnap_Field_social_follow_networks {
 							<input type="text" name="<?php echo esc_attr( $this->id ); ?>[<?php echo esc_attr( $network_id ); ?>][label]" id="<?php echo esc_attr( $this->id ); ?>_<?php echo esc_attr( $network_id ); ?>_label" value="<?php echo esc_attr( $this->value[ $network_id ]['label'] ); ?>"/>
 						</p>
 
-						<?php if ( 'pinterest' !== $network_id ) { ?>
-							<p>
-								<label for="<?php echo esc_attr( $this->id ); ?>_<?php echo esc_attr( $network_id ); ?>_manual_followers">
-									<strong><?php esc_html_e( 'Number of Followers', 'socialsnap' ); ?></strong>
-									<?php esc_html_e( 'Manually enter your number of followers as a backup method for followers count.', 'socialsnap' ); ?>
-								</label>
-								<input type="number" name="<?php echo esc_attr( $this->id ); ?>[<?php echo esc_attr( $network_id ); ?>][manual_followers]" id="<?php echo esc_attr( $this->id ); ?>_<?php echo esc_attr( $network_id ); ?>_manual_followers" value="<?php echo esc_attr( $this->value[ $network_id ]['manual_followers'] ); ?>"/>
-							</p>
-						<?php } ?>
+						<p>
+							<label for="<?php echo esc_attr( $this->id ); ?>_<?php echo esc_attr( $network_id ); ?>_manual_followers">
+								<strong><?php esc_html_e( 'Number of Followers', 'socialsnap' ); ?></strong>
+								<?php
+								if ( in_array( $network_id, $this->follow_networks_api, true ) ) {
+									/* translators: %1$s is network name */
+									echo esc_html( sprintf( __( 'Updates by itself once %1$s is connected. The number that you enter here shows until then.', 'socialsnap' ), $network_name ) );
+								} elseif ( in_array( $network_id, socialsnap_social_follow_networks_automatic(), true ) ) {
+									esc_html_e( 'Updates by itself. The number that you enter here shows until then.', 'socialsnap' );
+								} else {
+									esc_html_e( 'Enter it yourself, and update it now and then. If you leave this empty, the button shows no number.', 'socialsnap' );
+								}
+								?>
+							</label>
+							<input type="number" name="<?php echo esc_attr( $this->id ); ?>[<?php echo esc_attr( $network_id ); ?>][manual_followers]" id="<?php echo esc_attr( $this->id ); ?>_<?php echo esc_attr( $network_id ); ?>_manual_followers" value="<?php echo esc_attr( $this->value[ $network_id ]['manual_followers'] ); ?>"/>
+						</p>
 					</div>
 				<?php } ?>
 			</div><!-- END .ss-popup-content -->
@@ -381,10 +388,6 @@ class SocialSnap_Field_social_follow_networks {
 
 		if ( in_array( $network, $this->follow_networks_api ) ) {
 			return $network_settings['authorized'];
-		}
-
-		if ( 'pinterest' == $network && isset( $this->value['pinterest']['profile']['username'] ) && $this->value['pinterest']['profile']['username'] ) {
-			return true;
 		}
 
 		return false;

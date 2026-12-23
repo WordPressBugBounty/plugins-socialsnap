@@ -1,5 +1,38 @@
 == Changelog ==
 
+= 1.7 =
+- Added: Share buttons for AI assistants: ChatGPT, Claude, Perplexity, Google AI, Grok and Mistral. A click opens the assistant with a question about your page. They are also in the window that the + button opens.
+- Added: Write your own question for the AI assistants in Social Sharing, Manage Networks.
+- Fixed: The colors of the networks in the Add Networks window of the settings page.
+- Improved: A click next to the Share via window closes it.
+- Improved: The Share via window works with the keyboard: Tab stays in the window, the arrow keys go through the networks, and an outline shows where you are. Screen readers know that it is a window, and its X has a name.
+- Fixed: Screen readers now say "More Networks" at the + button.
+- Fixed: On Media buttons no longer change the size or the place of your images, and nothing on the page moves when they load. Images could be stretched, lose their crop in galleries, or disappear in a Media & Text block.
+- Fixed: On Media buttons show on images that load late, and no longer split the paragraph that an image is in.
+- Fixed: Our Save button makes room for the one of Pinterest's browser extension. They were on top of each other.
+- Fixed: Options that come with an update start with the value that the settings page shows.
+- Fixed: Automatic excerpts and descriptions for search engines no longer end with the names of the share buttons, and keep the space between two paragraphs.
+- Improved: Checkboxes on the settings page are in two columns, and the question marks line up with their texts.
+- Added: Switch the preview on the settings page between computer and phone. It says so when your buttons are hidden there.
+- Fixed: The area behind the icon of slanted buttons is slanted again.
+- Improved: The settings are easier to understand. Names and help texts are shorter, options that belong together are next to each other, and options that would do nothing are hidden.
+- Improved: The Addons page says what to do when its list can't be loaded.
+- Improved: The preview of the follow buttons also shows in Social Followers, Manage Networks. A network appears in it as soon as you set it up.
+- Fixed: The preview of the follow buttons asked to set up a network when there already was one.
+- Fixed: Help texts at the edge of the settings page are no longer cut off.
+- Fixed: In Safari, closed parts of the settings page could show on top of the window that you had open.
+- Improved: The Tab key no longer goes through the closed parts of the settings page.
+- Fixed: The Share via window always shares the page itself. With some themes it shared another post that the page listed.
+- Fixed: Lists of questions and similar elements no longer get share buttons in every answer. The post itself keeps its buttons.
+- Fixed: Pictures that aren't in your media library, such as those on another server, are pinned with the post's title. Before, all the text of the page was sent as the description.
+- Fixed: The Bluesky icon no longer fills the page for a moment while the page loads.
+- Fixed: The Share via window shows above the header of every theme.
+- Improved: Floating buttons don't show in the editors of WPBakery, Elementor, Divi and other page builders, where they covered the editor's buttons.
+- Improved: Follow buttons show no number instead of "0 Followers" while there is none to show.
+- Improved: When you set up a follow button, the settings say if its number of followers updates by itself or if you enter it.
+- Fixed: You can enter your number of followers on Pinterest by hand. Pinterest stopped showing it to other sites, so the button always said 0.
+- Changed: New sites start with buttons for X, ChatGPT and Claude. Sites that already use Social Snap keep their buttons.
+
 = 1.6 =
 - Security: Text saved for Click to Tweet, share and follow blocks can no longer run other shortcodes.
 - Security: Share links placed in post content can no longer run scripts.

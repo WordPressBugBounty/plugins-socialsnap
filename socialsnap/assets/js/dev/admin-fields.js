@@ -25,6 +25,7 @@
 		ready: function () {
 			SocialSnapFields.dependencyOptions();
 			SocialSnapFields.shareNetworks();
+			SocialSnapFields.sortableCheckboxes();
 			SocialSnapFields.followNetworks();
 			SocialSnapFields.colorPicker();
 			SocialSnapFields.binds();
@@ -163,6 +164,17 @@
 					.find('.ss-social-follow-order')
 					.val(order.join(';'))
 					.trigger('change');
+			});
+		},
+
+		/**
+		 * Checkboxes that can be dragged into another order. They are saved in the order of the page.
+		 *
+		 * @since 1.7
+		 */
+		sortableCheckboxes: function () {
+			$('.ss-sortable-checkboxes').sortable(function () {
+				$(this).trigger('change');
 			});
 		},
 
@@ -774,160 +786,97 @@
 		},
 
 		/**
-		 * Dependency handler
+		 * Show an option only while the options it depends on have the right values, and are shown
+		 * themselves. See SocialSnap_Fields::dependency_builder() for what can be asked for.
 		 *
 		 * @since 1.0.0
 		 */
 		dependencyOptions: function () {
-			// The value of a hidden field is also its attribute.
-			var onAttributeChange = function ($el, callback) {
-				$el.each(function () {
-					new MutationObserver(callback).observe(this, { attributes: true });
+			var children = document.querySelectorAll('[data-dependency-mother], [data-dependency-more]');
+			var mothers = {};
+			var isRunning = false;
+
+			var read = function (el, name) {
+				return el && el.hasAttribute(name) ? JSON.parse(el.getAttribute(name)) : null;
+			};
+
+			// A switch has the value true or false, like in the settings of the option.
+			var valueOf = function (id) {
+				var el = document.getElementById(id);
+				if (!el) {
+					el = document.querySelector('input[type=radio][name="' + id + '"]:checked');
+					return el ? el.value : null;
+				}
+				return 'checkbox' === el.type ? String(el.checked) : el.value;
+			};
+
+			// Compares with the values, or with a pattern: '[1-9]' is a text with a number above zero.
+			var isMet = function (id, values, pattern, seen) {
+				var value = valueOf(id);
+				return (
+					null !== value &&
+					(pattern ? new RegExp(pattern).test(value) : [].concat(values).map(String).indexOf(value) !== -1) &&
+					isShown(document.getElementById(id + '_wrapper'), seen.concat(id))
+				);
+			};
+
+			var isShown = function (el, seen) {
+				var mother = el ? el.getAttribute('data-dependency-mother') : null;
+				var more = read(el, 'data-dependency-more') || {};
+				var count = function (list) {
+					return list.filter(function (item) {
+						return seen.indexOf(item.element) === -1 && isMet(item.element, item.value, item.match, seen);
+					}).length;
+				};
+
+				if (mother && !isMet(mother, read(el, 'data-dependency-value'), null, seen)) {
+					return false;
+				}
+				if (more.any && count(more.any) < (more.at_least || 1)) {
+					return false;
+				}
+				return !more.none || !count(more.none);
+			};
+
+			var update = function () {
+				children.forEach(function (el) {
+					var display = el.classList.contains('ss-toggle-element') ? 'flex' : 'block';
+					el.style.display = isShown(el, []) ? display : 'none';
 				});
 			};
 
-			var Dependency = function (el) {
-				this.el = el;
-			};
-
-			Dependency.prototype = {
-				init: function init() {
-					this.cacheElements();
-					this.bindEvents();
-				},
-
-				cacheElements: function cacheElements() {
-					this.$child = $(this.el);
-					this.vals = this.$child.data('dependency-value');
-
-					var motherName = this.$child.data('dependency-mother');
-					this.$mother = $('#' + motherName);
-					this.mother_vals = '';
-
-					// Grandmother support
-					var grandmotherName = false;
-					this.$grandmother = false;
-
-					if (
-						'undefined' !==
-						typeof $('#' + this.$mother.attr('id') + '_wrapper').data(
-							'dependency-mother'
-						)
-					) {
-						grandmotherName = $(
-							'#' + this.$mother.attr('id') + '_wrapper'
-						).data('dependency-mother');
-						this.$grandmother = $('#' + grandmotherName);
-						this.mother_vals = $(
-							'#' + this.$mother.attr('id') + '_wrapper'
-						).data('dependency-value');
-					}
-				},
-
-				bindEvents: function bindEvents() {
-					var self = this;
-
-					// For handling user input
-					this.$mother.on('change', this.resolveDependency.bind(this));
-
-					// For handling programmatic val() updates
-					onAttributeChange(this.$mother, this.resolveDependency.bind(this));
-
-					if (this.$grandmother) {
-						this.$grandmother.on('change', this.resolveDependency.bind(this));
-
-						onAttributeChange(this.$grandmother, this.resolveDependency.bind(this));
-					}
-
-					// Wait a little after load and hide what is not needed
-					$(window).on('load', function () {
-						setTimeout(self.resolveDependencyLoad.bind(self), 100);
+			// One change can touch several fields: look at all of them once.
+			var later = function () {
+				if (!isRunning) {
+					isRunning = true;
+					window.requestAnimationFrame(function () {
+						isRunning = false;
+						update();
 					});
-				},
-
-				resolveDependencyLoad: function resolveDependencyLoad() {
-					var val = this.$mother.val();
-					var grandmother_val = this.$grandmother ? this.$grandmother.val() : true;
-
-					// Grandmother support
-					if (this.$grandmother && this.$grandmother.is('[type=checkbox]')) {
-						grandmother_val = this.$grandmother.is(':checked');
-					}
-
-					if (this.$mother.is('[type=checkbox]')) {
-						val = this.$mother.is(':checked');
-					}
-
-					if (this.hasValue(val)) {
-						if (this.$grandmother) {
-							if (this.motherHasValue(grandmother_val)) {
-								this.show();
-							} else {
-								this.hide();
-							}
-						} else {
-							this.show();
-						}
-					} else {
-						this.hide();
-					}
-				},
-
-				resolveDependency: function resolveDependency() {
-					var val = this.$mother.val();
-					var grandmother_val = this.$grandmother ? this.$grandmother.val() : true;
-
-					// Grandmother support
-					if (this.$grandmother && this.$grandmother.is('[type=checkbox]')) {
-						grandmother_val = this.$grandmother.is(':checked');
-					}
-
-					if (this.$mother.is('[type=checkbox]')) {
-						val = this.$mother.is(':checked');
-					}
-
-					if (this.hasValue(val)) {
-						if (this.$grandmother) {
-							if (this.motherHasValue(grandmother_val)) {
-								this.show();
-							} else {
-								this.hide();
-							}
-						} else {
-							this.show();
-						}
-					} else {
-						this.hide();
-					}
-				},
-
-				hasValue: function hasValue(val) {
-					return this.vals.indexOf(val) !== -1;
-				},
-
-				motherHasValue: function motherHasValue(val) {
-					return this.mother_vals.indexOf(val) !== -1;
-				},
-
-				show: function show() {
-					if (this.$child.hasClass('ss-toggle-element')) {
-						this.$child[0].style.display = 'flex';
-					} else {
-						this.$child[0].style.display = 'block';
-					}
-				},
-
-				hide: function hide() {
-					this.$child[0].style.display = 'none';
-				},
+				}
 			};
 
-			var $dependencyChildren = $('[data-dependency-mother]');
-
-			$dependencyChildren.each(function () {
-				var dep = new Dependency(this);
-				dep.init();
+			children.forEach(function (el) {
+				var more = read(el, 'data-dependency-more') || {};
+				if (el.hasAttribute('data-dependency-mother')) {
+					mothers[el.getAttribute('data-dependency-mother')] = true;
+				}
+				(more.any || []).concat(more.none || []).forEach(function (item) {
+					mothers[item.element] = true;
+				});
 			});
+
+			// The value of a hidden field is also its attribute: scripts set it without an event.
+			Object.keys(mothers).forEach(function (id) {
+				var el = document.getElementById(id);
+				if (el) {
+					new MutationObserver(later).observe(el, { attributes: true });
+				}
+			});
+
+			document.addEventListener('change', later);
+			this.updateDependencies = update;
+			update();
 		},
 	};
 

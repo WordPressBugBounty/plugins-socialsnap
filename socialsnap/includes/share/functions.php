@@ -247,8 +247,13 @@ function socialsnap_get_share_count_api( $network, $permalink = '' ) {
 
 	$result        = 0;
 	$request_url   = socialsnap_generate_share_request_url( $network, $permalink );
-	$args          = array( 'timeout' => 10 );
-	$count_request = wp_remote_get( $request_url, $args );
+
+	// Facebook without a key.
+	if ( ! $request_url ) {
+		return $result;
+	}
+
+	$count_request = wp_remote_get( $request_url, array( 'timeout' => 5 ) );
 
 	if ( ! is_wp_error( $count_request ) && wp_remote_retrieve_response_code( $count_request ) == 200 ) {
 
@@ -292,7 +297,18 @@ function socialsnap_get_share_count_api( $network, $permalink = '' ) {
 		}
 	}
 
-	return apply_filters( 'socialsnap_social_share_api_response', $result, $network, $count_request );
+	return apply_filters( 'socialsnap_social_share_api_response', $result, $network, $count_request, $permalink );
+}
+
+/**
+ * An address without http(s) and the slash at its end, to compare it with another one.
+ *
+ * @since 1.7
+ * @param string $url Address.
+ * @return string
+ */
+function socialsnap_plain_address( $url ) {
+	return untrailingslashit( preg_replace( '~^https?://~i', '', (string) $url ) );
 }
 
 /**
@@ -336,7 +352,7 @@ function socialsnap_get_total_share_count( $args = array(), $force_refresh = fal
 	// Force refresh the total share count. Sum up share counts from all networks.
 	if ( $force_refresh ) {
 
-		$networks    = socialsnap_get_social_share_networks();
+		$networks    = socialsnap_get_social_share_networks() + socialsnap_get_retired_share_networks();
 		$current_url = socialsnap_get_current_url( $args['post_id'] );
 
 		foreach ( $networks as $network => $name ) {
@@ -400,7 +416,16 @@ function socialsnap_social_share_url_variations( $urls, $network, $args = array(
 		return $urls;
 	}
 
-	if ( ! in_array( $network, array( 'pinterest', 'tumblr', 'reddit', 'vkontakte' ) ) ) {
+	// These count http and https as one page, so asking for both would count each share twice.
+	if ( in_array( $network, array( 'buffer', 'hatena', 'hackernews', 'odnoklassniki', 'tumblr' ), true ) ) {
+		$pages = array();
+		foreach ( $urls as $url ) {
+			$pages += array( socialsnap_plain_address( $url ) => $url );
+		}
+		$urls = array_values( $pages );
+	}
+
+	if ( ! in_array( $network, array( 'pinterest', 'tumblr', 'vkontakte', 'odnoklassniki' ), true ) ) {
 		return $urls;
 	}
 
@@ -526,11 +551,18 @@ function socialsnap_refresh_share_counts() {
 				)
 			);
 
-		} else {
-			$count = $saved;
 		}
 
-		$result[ $network ] = socialsnap_format_number( $count );
+		// What the button shows.
+		$result[ $network ] = socialsnap_format_number(
+			socialsnap_get_share_count(
+				$network,
+				array(
+					'post_id' => $post_id,
+					'url'     => $url,
+				)
+			)
+		);
 	}
 
 	// Set expiration timestamp.
@@ -565,7 +597,7 @@ function socialsnap_reset_share_counts() {
 	}
 
 	$post_id  = socialsnap_get_current_post_id();
-	$networks = socialsnap_get_social_share_networks();
+	$networks = socialsnap_get_social_share_networks() + socialsnap_get_retired_share_networks();
 
 	foreach ( $networks as $network_id => $name ) {
 

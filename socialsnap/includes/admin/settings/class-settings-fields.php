@@ -68,11 +68,18 @@ class SocialSnap_Fields {
 
 
 	/**
-	 * Returns data attributes if the field has dependency on other fields.
+	 * Returns the data attributes of a field that is shown only while other fields have certain values.
 	 *
-	 * @var
+	 * 'element' and 'value' (one, or a list of them) are for one other field. For several:
+	 * 'any'  => a list of arrays with 'element' and 'value': one of them is enough, or as many as 'at_least' says.
+	 * 'none' => a list of them too: none may be true.
+	 * Those can have 'match', a regular expression, in place of 'value': '[1-9]' is any price but 0.
+	 * A field that is hidden itself doesn't count, so there's no need to repeat what it depends on.
+	 *
 	 * @since 1.0.0
-	 * @return boolean, true if the field is a subgroup
+	 * @param array $dependency What the field depends on.
+	 * @param bool  $echo       Print the attributes, or return them.
+	 * @return string|false
 	 */
 	public static function dependency_builder( $dependency, $echo = true ) {
 
@@ -83,6 +90,12 @@ class SocialSnap_Fields {
 
 		$output  = isset( $dependency['element'] ) ? ' data-dependency-mother="' . esc_attr( $dependency['element'] ) . '" ' : '';
 		$output .= isset( $dependency['value'] ) ? ' data-dependency-value=\'' . esc_attr( wp_json_encode( $dependency['value'] ) ) . '\' ' : '';
+
+		$more = array_intersect_key( $dependency, array_flip( array( 'any', 'at_least', 'none' ) ) );
+
+		if ( $more ) {
+			$output .= ' data-dependency-more=\'' . esc_attr( wp_json_encode( $more ) ) . '\' ';
+		}
 
 		if ( $echo ) {
 			echo $output; // phpcs:ignore

@@ -2,10 +2,10 @@
 /**
  * Plugin Name: Social Snap Lite
  * Plugin URI:  https://socialsnap.com
- * Description: Social share buttons for Facebook, X, LinkedIn and more. Includes Click to Tweet feature.
+ * Description: Share buttons for social networks and AI assistants, follow buttons and Click to Tweet boxes.
  * Author:      Social Snap
  * Author URI:  https://socialsnap.com
- * Version:     1.6
+ * Version:     1.7
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * License:     GPL-2.0-or-later
@@ -91,7 +91,7 @@ if ( class_exists( 'SocialSnap' ) ) {
 		 * @since 1.0.0
 		 * @var string
 		 */
-		public $version = '1.6';
+		public $version = '1.7';
 
 		/**
 		 * Paid returns true, free (Lite) returns false.

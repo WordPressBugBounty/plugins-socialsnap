@@ -124,7 +124,7 @@ class SocialSnap_Blocks {
 			'socialsnap_block_editor',
 			array(
 				'share_networks'         => socialsnap_get_social_share_networks(),
-				'share_networks_default' => array_values( array_diff( $share_networks, array( 'order' ) ) ),
+				'share_networks_default' => array_values( array_intersect( $share_networks, array_keys( socialsnap_get_social_share_networks() ) ) ),
 				'follow_networks'        => socialsnap_get_social_follow_networks(),
 				'follow_profiles'        => array_values( array_diff( array_keys( $profiles ), array( 'order' ) ) ),
 				'follow_settings_url'    => current_user_can( 'manage_options' ) ? admin_url( 'admin.php?page=socialsnap-settings#ss_social_follow-ss' ) : '',

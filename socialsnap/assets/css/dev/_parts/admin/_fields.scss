@@ -496,7 +496,8 @@
 			padding: 0;
 			text-decoration: none;
 			box-shadow: none;
-			color: #FFF;
+			color: var(--ss-label-color, #fff);
+			background-color: var(--ss-button-color);
 			border-radius: $border_radius;
 			-webkit-backface-visibility: hidden;
 			overflow: hidden;
@@ -667,6 +668,10 @@
 	resize: none;
 }
 
+.ss-field-wrapper #ss_ss_ai_prompt {
+	min-height: 0;
+}
+
 textarea.code-style {
 	font-family: "Lucida Sans Typewriter", "Lucida Console",monospace;
 }
@@ -791,7 +796,7 @@ textarea.code-style {
 .ss-question-mark {
 	transition: $transition_1;
 	margin-left: 14px;
-	display: inline-block;
+	display: inline-grid;
 	opacity: .3;
 	flex-shrink: 0;
 
@@ -876,6 +881,11 @@ textarea.code-style {
 	}
 }
 
+// Yoast SEO adds the social tags: only the image is still in use, for Pinterest.
+#ss_smt_yoast_note_wrapper ~ .ss-field-wrapper:not(#ss_smt_default_image_wrapper) {
+	display: none !important;
+}
+
 
 /*****************************************/
 /* Info
@@ -945,10 +955,11 @@ textarea.code-style {
 	.ss-upload-button {
 		@extend %flex;
 		position: absolute;
-		top: 2px;
-		right: 2px;
+		top: 3px;
+		right: 3px;
+		bottom: 3px;
 		padding: 0 25px;
-		height: 34px;
+		height: auto;
 		line-height: 1;
 	}
 }
@@ -1118,6 +1129,56 @@ textarea.code-style {
 	}
 }
 
+.ss-checkbox-columns {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px 10px;
+	margin: 2px 0 12px;
+
+	.ss-checkbox {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin: 0;
+
+		input[type=checkbox] {
+			flex: none;
+			margin: 0;
+		}
+
+		label {
+			flex: 1;
+			min-width: 0;
+			line-height: 1.3;
+		}
+	}
+}
+
+.ss-sortable-checkboxes {
+
+	.ss-checkbox {
+		cursor: grab;
+
+		&:active {
+			cursor: grabbing;
+		}
+
+		&:hover .ss-drag-handle {
+			opacity: 0.8;
+		}
+	}
+
+	// Two columns of three dots
+	.ss-drag-handle {
+		flex: none;
+		width: 8px;
+		height: 12px;
+		opacity: 0.35;
+		background: radial-gradient(circle, currentColor 1px, transparent 1.5px) 0 0 / 4px 4px;
+		transition: opacity 0.15s ease;
+	}
+}
+
 
 /*****************************************/
 /* Dropdown
@@ -1140,8 +1201,15 @@ textarea.code-style {
 	color: $lighter_text !important;
 	-webkit-backface-visibility: hidden;
 
+	& > span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
 	i {
 		@extend %flex;
+		flex-shrink: 0;
 		justify-content: center;
 		text-align: center;
 		margin-left: auto;
@@ -1407,7 +1475,6 @@ textarea.code-style {
 	#ss_sw_migrate_wrapper,
 	#ss_mashshare_migrate_wrapper,
 	#ss_dpsp_migrate_wrapper,
-	#ss_ss_facebook_count_provider_wrapper,
 	#ss_ss_facebook_authorize_note_wrapper,
 	#ss_ss_twitter_count_provider_wrapper:not(.ss-pro-feature) {
 		border-bottom: none;
@@ -1420,12 +1487,6 @@ textarea.code-style {
 	#ss_ss_facebook_authorize_app_wrapper {
 		border-bottom: none;
 		margin-bottom: 0;
-	}
-
-	#ss_ss_cache_expiration_wrapper .ss-tooltip:after {
-		left: auto;
-		right: 0;
-		transform: translateY(-100%);
 	}
 
 	#ss_ss_facebook_authorize_app_wrapper {
