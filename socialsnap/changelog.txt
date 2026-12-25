@@ -1,5 +1,8 @@
 == Changelog ==
 
+= 1.7.3 =
+- Fixed: On a new site, "Include Page Link" of Click to Tweet looked turned on, but the link was missing until you saved the settings.
+
 = 1.7.2 =
 - Improved: The total share count of the Floating Sidebar turns light on a dark background and dark on a light one, also while your visitors scroll. Firefox can't do this yet and keeps the dark text. A color of your own stays.
 

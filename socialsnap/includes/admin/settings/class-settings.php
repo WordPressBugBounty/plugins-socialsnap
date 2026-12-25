@@ -216,14 +216,11 @@ class SocialSnap_Settings extends SocialSnap_Admin_Page {
 
 			$current = $iterator->current();
 
-			if ( isset( $current['type'] ) ) {
-
-				// If current setting is a group or subgroup, go through it's fields.
-				if ( 'group' === $current['type'] || 'subgroup' === $current['type'] ) {
-					$result = array_merge( $result, $this->get_default_settings( new ArrayIterator( $current['fields'] ) ) );
-				} else {
-					$result[ $current['id'] ] = isset( $current['default'] ) ? $current['default'] : '';
-				}
+			// A group has fields, with or without a type.
+			if ( isset( $current['fields'] ) ) {
+				$result = array_merge( $result, $this->get_default_settings( new ArrayIterator( $current['fields'] ) ) );
+			} elseif ( isset( $current['type'] ) ) {
+				$result[ $current['id'] ] = isset( $current['default'] ) ? $current['default'] : '';
 			}
 
 			$iterator->next();

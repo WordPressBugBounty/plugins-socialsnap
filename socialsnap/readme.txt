@@ -3,7 +3,7 @@ Contributors: socialsnap
 Tags: social share, social sharing, share buttons, social media, click to tweet
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 1.7.2
+Stable tag: 1.7.3
 Requires PHP: 7.4
 License: GNU General Public License v2.0 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -222,6 +222,9 @@ Read [our docs](https://socialsnap.com/docs/?utm_source=wprepo&utm_medium=link&u
 
 == Changelog ==
 
+= 1.7.3 =
+- Fixed: On a new site, "Include Page Link" of Click to Tweet looked turned on, but the link was missing until you saved the settings.
+
 = 1.7.2 =
 - Improved: The total share count of the Floating Sidebar turns light on a dark background and dark on a light one, also while your visitors scroll. Firefox can't do this yet and keeps the dark text. A color of your own stays.
 
@@ -308,6 +311,9 @@ Read [our docs](https://socialsnap.com/docs/?utm_source=wprepo&utm_medium=link&u
 [See changelog for all versions](https://plugins.svn.wordpress.org/socialsnap/trunk/changelog.txt).
 
 == Upgrade Notice ==
+
+= 1.7.3 =
+Click to Tweet adds the link to the page on new sites too, as its settings say.
 
 = 1.7.2 =
 The share count beside the page can be read on every background: it turns light or dark by itself.

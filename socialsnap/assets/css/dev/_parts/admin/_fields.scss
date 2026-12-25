@@ -882,8 +882,8 @@ textarea.code-style {
 	}
 }
 
-// Yoast SEO adds the social tags: only the image is still in use, for Pinterest.
-#ss_smt_yoast_note_wrapper ~ .ss-field-wrapper:not(#ss_smt_default_image_wrapper) {
+// An SEO plugin adds the social tags: only the image is still in use, for Pinterest.
+#ss_smt_seo_note_wrapper ~ .ss-field-wrapper:not(#ss_smt_default_image_wrapper) {
 	display: none !important;
 }
 
