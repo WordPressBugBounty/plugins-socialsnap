@@ -3,7 +3,7 @@ Contributors: socialsnap
 Tags: social share, social sharing, share buttons, social media, click to tweet
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 1.7.1
+Stable tag: 1.7.2
 Requires PHP: 7.4
 License: GNU General Public License v2.0 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -222,6 +222,9 @@ Read [our docs](https://socialsnap.com/docs/?utm_source=wprepo&utm_medium=link&u
 
 == Changelog ==
 
+= 1.7.2 =
+- Improved: The total share count of the Floating Sidebar turns light on a dark background and dark on a light one, also while your visitors scroll. Firefox can't do this yet and keeps the dark text. A color of your own stays.
+
 = 1.7.1 =
 - Improved: When a network no longer gives your number of followers, the button keeps showing the last one. Enter 0 in Number of Followers to show no number.
 - Improved: The preview of the follow buttons shows no number instead of 0, as your site does.
@@ -305,6 +308,9 @@ Read [our docs](https://socialsnap.com/docs/?utm_source=wprepo&utm_medium=link&u
 [See changelog for all versions](https://plugins.svn.wordpress.org/socialsnap/trunk/changelog.txt).
 
 == Upgrade Notice ==
+
+= 1.7.2 =
+The share count beside the page can be read on every background: it turns light or dark by itself.
 
 = 1.7.1 =
 Follow buttons keep their last number when a network stops giving one, and line up when only some of them have a number.

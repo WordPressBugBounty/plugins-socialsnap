@@ -664,6 +664,7 @@
 
 		revealLabels();
 		const placeStickyBar = initStickyBar();
+		initCounts();
 
 		document.body.addEventListener( "click", onClick );
 
@@ -692,6 +693,47 @@
 				placeStickyBar();
 			}, 100 );
 		} );
+	};
+
+	// The counts beside the page take their color from what is behind them (count-for-any-background in
+	// the styles). When the bar or an element around it is see-through, has a filter or keeps its fade-in,
+	// the browser hides the page from them, and they would disappear. They get their plain color then.
+	const effects = [ "opacity", "filter", "backdropFilter", "clipPath", "maskImage", "mixBlendMode" ];
+	const hidesPage = ( el ) => {
+		const style = getComputedStyle( el );
+		return (
+			effects.some( ( name ) => style[ name ] && ! [ "1", "none", "normal" ].includes( style[ name ] ) ) ||
+			/opacity|filter|clip-path|mask|blend/.test( style.willChange ) ||
+			el
+				.getAnimations()
+				.some( ( { effect } ) => effect.getKeyframes().some( ( frame ) => effects.some( ( name ) => name in frame ) ) )
+		);
+	};
+	const initCounts = () => {
+		if ( ! one( "#ss-floating-bar .ss-total-counter, #ss-share-hub .ss-total-counter" ) ) {
+			return;
+		}
+		// Themes that open pages without a reload replace them.
+		const getBars = () => [ "ss-floating-bar", "ss-share-hub" ].map( ( id ) => document.getElementById( id ) ).filter( Boolean );
+		// On the root element these effects hide nothing.
+		const isPageHidden = ( el ) => el !== document.documentElement && ( hidesPage( el ) || isPageHidden( el.parentElement ) );
+		const checkCounts = throttle( () =>
+			getBars().forEach( ( bar ) => bar.classList.toggle( "ss-plain-count", isPageHidden( bar ) ) )
+		);
+		checkCounts();
+		window.addEventListener( "load", checkCounts );
+		// Preloaders show the page with a class or a style.
+		const watch = new MutationObserver( checkCounts );
+		[ document.documentElement, document.body ].forEach( ( el ) =>
+			watch.observe( el, { attributeFilter: [ "class", "style" ] } )
+		);
+		[ "animationstart", "animationend", "transitionrun", "transitionend" ].forEach( ( name ) =>
+			document.addEventListener( name, ( { target } ) => {
+				if ( getBars().some( ( bar ) => target.contains( bar ) ) ) {
+					checkCounts();
+				}
+			} )
+		);
 	};
 
 	const load = () => {

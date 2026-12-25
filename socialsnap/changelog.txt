@@ -1,5 +1,8 @@
 == Changelog ==
 
+= 1.7.2 =
+- Improved: The total share count of the Floating Sidebar turns light on a dark background and dark on a light one, also while your visitors scroll. Firefox can't do this yet and keeps the dark text. A color of your own stays.
+
 = 1.7.1 =
 - Improved: When a network no longer gives your number of followers, the button keeps showing the last one. Enter 0 in Number of Followers to show no number.
 - Improved: The preview of the follow buttons shows no number instead of 0, as your site does.

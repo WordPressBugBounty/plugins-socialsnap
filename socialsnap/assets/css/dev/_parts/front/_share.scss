@@ -12,6 +12,32 @@ $large_icons: var(--ss-share-size-large);
 
 $font_family: var(--ss-font-family);
 
+// The counts beside the page change with what is behind them: dark on light, light on dark, also halfway
+// through a letter. The background is turned to black or white, inverted, softened (1 is black and
+// white, 0 is gray), and cut to the shape of the text.
+// - Sites that set --ss-text-color, or a color in their own CSS, keep it.
+// - Browsers that can't cut to text yet (Firefox) keep the dark text.
+// - Where the browser hides the page from the text, it would disappear: initCounts in socialsnap.js
+//   adds ss-plain-count, and the text is dark.
+@mixin count-for-any-background($place) {
+	/* clean-css ignore:start */ // clean-css drops @container
+	@supports (-webkit-mask-clip: text) and (backdrop-filter: invert(1)) {
+		@container style(--ss-text-color: #323b43) {
+			:where(#{$place}:not(.ss-light-count, .ss-plain-count)) .ss-total-counter > span {
+				--ss-count-color: transparent;
+				-webkit-mask-image: linear-gradient(#000, #000);
+				-webkit-mask-clip: text;
+				backdrop-filter: blur(3px) grayscale(1) contrast(1000) invert(1) contrast(var(--ss-count-strength, 0.8));
+
+				&:last-child {
+					--ss-count-strength: 0.6;
+				}
+			}
+		}
+	}
+	/* clean-css ignore:end */
+}
+
 /******************** PRO ONLY ******************** */
 /******************************************************** */
 
@@ -1165,7 +1191,7 @@ body.admin-bar {
 	}
 
 	& > span:first-child {
-		color: var(--ss-text-color);
+		color: var(--ss-count-color, var(--ss-text-color));
 		font-weight: 700;
 		font-size: 20px;
 		padding-bottom: 1px;
@@ -1174,13 +1200,14 @@ body.admin-bar {
 	& > span:last-child {
 		text-transform: capitalize;
 		font-size: 12px;
-		color: #666;
-		color: rgba(0, 0, 0, 0.55);
+		color: var(--ss-count-color, rgba(0, 0, 0, 0.55));
 		font-weight: 400;
 		line-height: 1;
 		padding-top: 1px;
 	}
 }
+
+@include count-for-any-background("#ss-floating-bar");
 
 .ss-share-network-content {
 	width: 100%;

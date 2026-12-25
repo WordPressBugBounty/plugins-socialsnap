@@ -5,7 +5,7 @@
  * Description: Share buttons for social networks and AI assistants, follow buttons and Click to Tweet boxes.
  * Author:      Social Snap
  * Author URI:  https://socialsnap.com
- * Version:     1.7.1
+ * Version:     1.7.2
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * License:     GPL-2.0-or-later
@@ -91,7 +91,7 @@ if ( class_exists( 'SocialSnap' ) ) {
 		 * @since 1.0.0
 		 * @var string
 		 */
-		public $version = '1.7.1';
+		public $version = '1.7.2';
 
 		/**
 		 * Paid returns true, free (Lite) returns false.
